@@ -27,7 +27,7 @@
  * TODO
  */
 
-#include "Block.hpp"
+#include "Block.hpp" 
 
 #if !defined(ENABLE_CUDA)
 #if defined(WITH_SOLVER_FWAVE) || defined(WITH_SOLVER_AUGRIE) || defined(WITH_SOLVER_HLLE)
