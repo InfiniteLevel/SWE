@@ -372,4 +372,8 @@ namespace Blocks {
     int getNy() const;
   };
 
+  class DimensionalSplitting{
+    //TODO: Implement dimSplitting
+  };
+
 } // namespace Blocks
