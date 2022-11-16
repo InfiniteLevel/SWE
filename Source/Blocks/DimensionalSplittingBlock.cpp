@@ -4,10 +4,10 @@
 
 Blocks::DimensionalSplitting::DimensionalSplitting(int nx, int ny, RealType dx, RealType dy):
   Block(nx, ny, dx, dy),
-  hNetUpdatesLeft_(nx + 1, ny),
-  hNetUpdatesRight_(nx + 1, ny),
-  huNetUpdatesLeft_(nx + 1, ny),
-  huNetUpdatesRight_(nx + 1, ny),
+  hNetUpdatesLeft_(nx + 3, ny),
+  hNetUpdatesRight_(nx + 3, ny),
+  huNetUpdatesLeft_(nx + 3, ny),
+  huNetUpdatesRight_(nx + 3, ny),
   hNetUpdatesBelow_(nx, ny + 1),
   hNetUpdatesAbove_(nx, ny + 1),
   hvNetUpdatesBelow_(nx, ny + 1),
@@ -56,7 +56,7 @@ void Blocks::DimensionalSplitting::computeNumericalFluxes() {
   RealType maxWaveSpeed = RealType(0.0);
 
   for (int i = 1; i < nx_ + 2; i++) {
-    for (int j = 1; j < ny_ + 1; ++j) {
+    for (int j = 0; j < ny_ + 2; ++j) {
       RealType maxEdgeSpeed = RealType(0.0);
 
       // Uses 1D-FWaveSolver to compute updates
@@ -67,10 +67,10 @@ void Blocks::DimensionalSplitting::computeNumericalFluxes() {
         hu_[i][j],
         b_[i - 1][j],
         b_[i][j],
-        hNetUpdatesLeft_[i - 1][j - 1],
-        hNetUpdatesRight_[i - 1][j - 1],
-        huNetUpdatesLeft_[i - 1][j - 1],
-        huNetUpdatesRight_[i - 1][j - 1],
+        hNetUpdatesLeft_[i - 1][j],
+        hNetUpdatesRight_[i - 1][j],
+        huNetUpdatesLeft_[i - 1][j],
+        huNetUpdatesRight_[i - 1][j],
         maxEdgeSpeed
       );
 
@@ -90,9 +90,9 @@ void Blocks::DimensionalSplitting::updateUnknowns(RealType dt) {
     
 
     for (int i = 1; i < nx_ + 1; i++) {
-        for (int j = 1; j < ny_ + 1; j++) {
-            h_[i][j] -= dt / dx_ * (hNetUpdatesRight_[i - 1][j - 1] + hNetUpdatesLeft_[i][j - 1]);
-            hu_[i][j] -= dt / dx_ * (huNetUpdatesRight_[i - 1][j - 1] + huNetUpdatesLeft_[i][j - 1]);
+        for (int j = 0; j < ny_ + 2; j++) {
+            h_[i][j] -= dt / dx_ * (hNetUpdatesRight_[i - 1][j] + hNetUpdatesLeft_[i][j]);
+            hu_[i][j] -= dt / dx_ * (huNetUpdatesRight_[i - 1][j] + huNetUpdatesLeft_[i][j]);
         }
 
     }

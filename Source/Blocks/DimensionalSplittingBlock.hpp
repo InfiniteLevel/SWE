@@ -7,7 +7,7 @@
 namespace Blocks {
     class DimensionalSplitting: public Block{
         private:
-            Solvers::FWaveSolver<RealType> solver_;
+            Solvers::FWaveSolver1d<RealType> solver_;
 
             //! net-updates for the heights of the cells on the left sides of the vertical edges.
     Tools::Float2D<RealType> hNetUpdatesLeft_;
