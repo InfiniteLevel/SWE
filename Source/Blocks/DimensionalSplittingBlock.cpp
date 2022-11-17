@@ -4,10 +4,10 @@
 
 Blocks::DimensionalSplitting::DimensionalSplitting(int nx, int ny, RealType dx, RealType dy):
   Block(nx, ny, dx, dy),
-  hNetUpdatesLeft_(nx + 3, ny),
-  hNetUpdatesRight_(nx + 3, ny),
-  huNetUpdatesLeft_(nx + 3, ny),
-  huNetUpdatesRight_(nx + 3, ny),
+  hNetUpdatesLeft_(nx + 1, ny + 2),
+  hNetUpdatesRight_(nx + 1, ny + 2),
+  huNetUpdatesLeft_(nx + 1, ny + 2),
+  huNetUpdatesRight_(nx + 1, ny + 2),
   hNetUpdatesBelow_(nx, ny + 1),
   hNetUpdatesAbove_(nx, ny + 1),
   hvNetUpdatesBelow_(nx, ny + 1),
