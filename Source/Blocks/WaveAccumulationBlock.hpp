@@ -31,6 +31,7 @@
 #pragma once
 
 #include "Block.hpp"
+#include <algorithm>
 
 // *** Blocks::WaveAccumulationBlock only supports the following wave propagation solvers:
 //  - Approximate Augmented Riemann solver (functional implementation: AugRieFunSolver)

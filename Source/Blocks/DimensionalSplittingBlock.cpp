@@ -22,7 +22,7 @@ void Blocks::DimensionalSplitting::computeNumericalFluxesY(){
 #endif
 
   for (int i = 1; i < nx_ + 1; i++) {
-    for (int j = 1; j < ny_ + 2; j++) {
+    for (int j = 1; j < ny_ + 1; j++) {
       RealType maxEdgeSpeed = RealType(0.0);
 
       solver_.computeNetUpdates(
@@ -98,6 +98,7 @@ void Blocks::DimensionalSplitting::updateUnknowns(RealType dt) {
     }
     
     //computeYNumFlux
+    /*
     computeNumericalFluxesY();
 
     for (int i = 1; i < nx_ + 1; i++) {
@@ -105,5 +106,23 @@ void Blocks::DimensionalSplitting::updateUnknowns(RealType dt) {
         h_[i][j] -= dt / dy_ * (hNetUpdatesAbove_[i - 1][j - 1] + hNetUpdatesBelow_[i - 1][j]);
         hv_[i][j] -= dt / dy_ * (hvNetUpdatesAbove_[i - 1][j - 1] + hvNetUpdatesBelow_[i - 1][j]);
         }
-    }
+    }*/
+}
+void Blocks::DimensionalSplitting::setWaterHeightRow(const RealType* h, int row){
+  for (int i = 0; i < nx_ + 2; i++) {
+    h_[i][row] = h[i];
+  }
+}
+
+void Blocks::DimensionalSplitting::setMomentumRow(const RealType* hu, const RealType* hv, int row){
+  for (int i = 0; i < nx_ + 2; i++) {
+    hu_[i][row] = hu[i];
+    hv_[i][row] = hv[i];
+  }
+}
+
+void Blocks::DimensionalSplitting::setBathymetryRow(const RealType* b, int row){
+  for (int i = 0; i < nx_ + 2; i++) {
+    b_[i][row] = b[i];
+  }
 }

@@ -19,7 +19,6 @@ class Matrix2x2 {
      * @param d Entry [1,1]
      */
       Matrix2x2(RT a, RT b, RT c, RT d) {
-        data_    = std::unique_ptr<RT[]>(new RT[4]);
         data_[0] = a;
         data_[1] = b;
         data_[2] = c;
@@ -34,12 +33,14 @@ class Matrix2x2 {
           RT coefficient = data_[0] * data_[3] - data_[1] * data_[2];
           assert(coefficient != 0);
           coefficient = 1 / coefficient;
-          std::unique_ptr<RT[]> inverse_matrix(new RT[4]);
+          RT inverse_matrix[4];
           inverse_matrix[0] = coefficient * data_[3];
           inverse_matrix[1] = coefficient * data_[1] * (-1);
           inverse_matrix[2] = coefficient * data_[2] * (-1);
           inverse_matrix[3] = coefficient * data_[0];
-          data_             = std::move(inverse_matrix);
+          for (int i=0; i<4; i++) {
+            data_[i] = inverse_matrix[i];
+          }
         }
 
 
@@ -89,5 +90,5 @@ class Matrix2x2 {
             return Vec2<RT>{data_[0]*v.first + data_[1]*v.second, data_[2]*v.first+ data_[3]*v.second};
         }
       private:
-        std::unique_ptr<RT[]> data_;
+        RT data_[4];
 };

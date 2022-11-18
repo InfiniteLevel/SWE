@@ -10,7 +10,7 @@
 
 namespace Solvers{
 template <class RT>
-class FWaveSolver {
+class FWaveSolver1D {
     public:
         using VecUpdate = Vec2<Vec2<RT>>;  //consists of two Vectors
         /**

@@ -29,6 +29,7 @@
  */
 
 #include "WaveAccumulationBlock.hpp"
+#include <iostream>
 
 #ifdef ENABLE_OPENMP
 #include <omp.h>
