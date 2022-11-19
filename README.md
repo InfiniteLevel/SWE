@@ -36,6 +36,10 @@ As build system configurator we use CMake. To compile the code execute the follo
 * Run the code in parallel via `mpirun -np nproc ./SWE-MPI-Runner`
 * With `./SWE-MPI-Runner --help`, you can see additional command-line arguments you can pass.
 
+### Running a Simulation using Dimensional Splitting
+* Run the code via `./SWE-DimensionalSplitting-Runner`
+* With `./SWE-DimensionalSplitting-Runner --help`, you can see additional command-line arguments you can pass.
+
 ### Adding new source files
 You can add new source files by just creating them somewhere within the `Source` folder. CMake automatically detects these files and adds them to the build.
 
