@@ -22,7 +22,7 @@ void Blocks::DimensionalSplitting::computeNumericalFluxesY(){
 #endif
 
   for (int i = 1; i < nx_ + 1; i++) {
-    for (int j = 1; j < ny_ + 1; j++) {
+    for (int j = 1; j < ny_ + 2; j++) {
       RealType maxEdgeSpeed = RealType(0.0);
 
       solver_.computeNetUpdates(
@@ -102,8 +102,8 @@ void Blocks::DimensionalSplitting::updateUnknowns(RealType dt) {
 
     for (int i = 1; i < nx_ + 1; i++) {
         for (int j = 1; j < ny_ + 1; j++) {
-        h_[i][j] -= dt / dy_ * (hNetUpdatesAbove_[i - 1][j - 1] + hNetUpdatesBelow_[i - 1][j-1]);
-        hv_[i][j] -= dt / dy_ * (hvNetUpdatesAbove_[i - 1][j - 1] + hvNetUpdatesBelow_[i - 1][j-1]);
+        h_[i][j] -= dt / dy_ * (hNetUpdatesAbove_[i - 1][j - 1] + hNetUpdatesBelow_[i - 1][j]);
+        hv_[i][j] -= dt / dy_ * (hvNetUpdatesAbove_[i - 1][j - 1] + hvNetUpdatesBelow_[i - 1][j]);
         }
     }
 }
