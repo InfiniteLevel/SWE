@@ -12,21 +12,8 @@ TEST_CASE("2D Solver with 1 row acts like 1D solver") {
   RealType c = GENERATE(5,1,6,7);
   RealType d = GENERATE(1,2,3,4);
 
-  auto* h(new RealType[6]);
-  h[0] = a;
-  h[1] = a;
-  h[2] = b;
-  h[3] = c;
-  h[4] = d;
-  h[5] = d;
-
-  auto* hu(new RealType[4]);
-  hu[0] = c;
-  hu[1] = c;
-  hu[2] = -d;
-  hu[3] = a;
-  hu[4] = -b;
-  hu[5] = -b;
+  RealType h[6] = {a, a, b, c, d, d};
+  RealType hu[6] = {c, c, -d, a, -b, -b};
 
 
   Blocks::DimensionalSplitting dimSplit{4, 1, 1, 1};
@@ -40,7 +27,6 @@ TEST_CASE("2D Solver with 1 row acts like 1D solver") {
 
 
   Blocks::WavePropagationBlock1D block1D{h, hu, 4, 1};
-  block1D.setOutflowBoundaryConditions();
   block1D.computeNumericalFluxes();
   block1D.updateUnknowns(dimSplit.getMaxTimeStep());
 
@@ -49,7 +35,10 @@ TEST_CASE("2D Solver with 1 row acts like 1D solver") {
     RealType h_2D = dimSplit.getWaterHeight()[i][1];
 
     REQUIRE_THAT(h_1D, Catch::Matchers::WithinAbs(h_2D, tolerance));
+
+    RealType hu_1D = hu[i];
+    RealType hu_2D = dimSplit.getDischargeHu()[i][1];
+
+    REQUIRE_THAT(hu_1D, Catch::Matchers::WithinAbs(hu_2D, tolerance));
   }
-  delete[] h;
-  delete[] hu;
 }
