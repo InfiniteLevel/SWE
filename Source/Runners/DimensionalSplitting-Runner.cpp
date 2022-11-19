@@ -11,7 +11,9 @@
 
 int main(int argc, char** argv) {
   // Triggers signals on floating point errors, i.e. prohibits quiet NaNs and alike.
-  //feenableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
+  feenableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
+
+  Tools::Logger::logger.printWelcomeMessage();
 
   // Parse command line parameters
   Tools::Args args;
@@ -80,6 +82,7 @@ int main(int argc, char** argv) {
     0
   );
 
+  Tools::Logger::logger.printStartMessage();
   writer->writeTimeStep(splitBlock.getWaterHeight(), splitBlock.getDischargeHu(), splitBlock.getDischargeHv(), 0.0);
 
   double simulationTime = 0.0;
@@ -93,7 +96,12 @@ int main(int argc, char** argv) {
       RealType maxTimeStep = splitBlock.getMaxTimeStep();
       splitBlock.updateUnknowns(maxTimeStep);
       simulationTime += maxTimeStep;
+      Tools::Logger::logger.printSimulationTime(
+        simulationTime, "Simulation with dt " + std::to_string(maxTimeStep) + " at time"
+      );
     }
+
+    Tools::Logger::logger.printOutputTime(simulationTime);
     writer->writeTimeStep(
       splitBlock.getWaterHeight(), splitBlock.getDischargeHu(), splitBlock.getDischargeHv(), simulationTime
     );
