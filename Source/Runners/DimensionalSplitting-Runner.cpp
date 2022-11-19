@@ -11,7 +11,7 @@
 
 int main(int argc, char** argv) {
   // Triggers signals on floating point errors, i.e. prohibits quiet NaNs and alike.
-  feenableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
+  //feenableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
 
   // Parse command line parameters
   Tools::Args args;
@@ -39,7 +39,7 @@ int main(int argc, char** argv) {
   ); //! Number of checkpoints for visualization (at each checkpoint in time, an output file is written).
 
   // Scenario
-  Scenarios::BathymetryDamBreakScenario scenario;
+  Scenarios::RadialDamBreakScenario scenario;
 
   // Compute the size of a single cell
   RealType cellSizeX = (scenario.getBoundaryPos(BoundaryEdge::Right) - scenario.getBoundaryPos(BoundaryEdge::Left))

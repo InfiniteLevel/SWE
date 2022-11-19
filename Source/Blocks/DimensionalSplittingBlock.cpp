@@ -91,8 +91,10 @@ void Blocks::DimensionalSplitting::updateUnknowns(RealType dt) {
 
     for (int i = 1; i < nx_ + 1; i++) {
         for (int j = 0; j < ny_ + 2; j++) {
+          if (h_[i][j] != 0) {
             h_[i][j] -= dt / dx_ * (hNetUpdatesRight_[i - 1][j] + hNetUpdatesLeft_[i][j]);
             hu_[i][j] -= dt / dx_ * (huNetUpdatesRight_[i - 1][j] + huNetUpdatesLeft_[i][j]);
+          }
         }
 
     }
@@ -102,8 +104,10 @@ void Blocks::DimensionalSplitting::updateUnknowns(RealType dt) {
 
     for (int i = 1; i < nx_ + 1; i++) {
         for (int j = 1; j < ny_ + 1; j++) {
-        h_[i][j] -= dt / dy_ * (hNetUpdatesAbove_[i - 1][j - 1] + hNetUpdatesBelow_[i - 1][j]);
-        hv_[i][j] -= dt / dy_ * (hvNetUpdatesAbove_[i - 1][j - 1] + hvNetUpdatesBelow_[i - 1][j]);
+          if (h_[i][j] != 0) {
+            h_[i][j] -= dt / dy_ * (hNetUpdatesAbove_[i - 1][j - 1] + hNetUpdatesBelow_[i - 1][j]);
+            hv_[i][j] -= dt / dy_ * (hvNetUpdatesAbove_[i - 1][j - 1] + hvNetUpdatesBelow_[i - 1][j]);
+          }
         }
     }
 }

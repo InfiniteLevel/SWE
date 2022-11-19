@@ -32,15 +32,18 @@
 #include <cmath>
 
 RealType Scenarios::RadialDamBreakScenario::getWaterHeight(RealType x, RealType y) const {
+  if (300 <  x && x < 420 && 300 < y && y < 420) {
+    return 0.0;
+  }
   return RealType((sqrt((x - 500.0) * (x - 500.0) + (y - 500.0) * (y - 500.0)) < 100.0) ? 15.0 : 10.0);
 }
 
 RealType Scenarios::RadialDamBreakScenario::getBathymetry([[maybe_unused]] RealType x, [[maybe_unused]] RealType y)
   const {
-  return RealType(0.0);
+  return 300 <  x && x < 420 && 300 < y && y < 420 ? RealType(15) : RealType(0.0);
 }
 
-double Scenarios::RadialDamBreakScenario::getEndSimulationTime() const { return double(15); }
+double Scenarios::RadialDamBreakScenario::getEndSimulationTime() const { return double(30); }
 
 BoundaryType Scenarios::RadialDamBreakScenario::getBoundaryType([[maybe_unused]] BoundaryEdge edge) const {
   return BoundaryType::Outflow;
