@@ -41,7 +41,7 @@ TEST_CASE("2D Solver with 1 row acts like 1D solver") {
 
   Blocks::WavePropagationBlock1D block1D{h, hu, 4, 1};
   block1D.setOutflowBoundaryConditions();
-  RealType maxTimeStep = block1D.computeNumericalFluxes();
+  block1D.computeNumericalFluxes();
   block1D.updateUnknowns(dimSplit.getMaxTimeStep());
 
   for (int i=1;i<5;i++) {
@@ -50,4 +50,6 @@ TEST_CASE("2D Solver with 1 row acts like 1D solver") {
 
     REQUIRE_THAT(h_1D, Catch::Matchers::WithinAbs(h_2D, tolerance));
   }
+  delete[] h;
+  delete[] hu;
 }
