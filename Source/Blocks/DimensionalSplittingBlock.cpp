@@ -125,3 +125,22 @@ void Blocks::DimensionalSplitting::setBathymetryRow(const RealType* b, int row){
     b_[i][row] = b[i];
   }
 }
+
+void Blocks::DimensionalSplitting::setWaterHeightColumn(const RealType* h, int col){
+  for (int i = 0; i < ny_ + 2; i++) {
+    h_[col][i] = h[i];
+  }
+}
+
+void Blocks::DimensionalSplitting::setMomentumColumn(const RealType* hu, const RealType* hv, int col){
+  for (int i = 0; i < ny_ + 2; i++) {
+    hu_[col][i] = hu[i];
+    hv_[col][i] = hv[i];
+  }
+}
+
+void Blocks::DimensionalSplitting::setBathymetryColumn(const RealType* b, int col){
+  for (int i = 0; i < ny_ + 2; i++) {
+    b_[col][i] = b[i];
+  }
+}

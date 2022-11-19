@@ -58,5 +58,24 @@ namespace Blocks {
              * @param row Row
              */
             void setBathymetryRow(const RealType* b, int row);
+            /**
+             * Sets the water height in one column. Also includes the ghost cells at the borders!
+             * @param h Array containing all water heights from cell 0 to n+1
+             * @param row Row
+             */
+            void setWaterHeightColumn(const RealType* h, int col);
+            /**
+             * Sets the momentum in one column. Also includes the ghost cells at the borders!
+             * @param hu Array containing all x-momentums from cell 0 to n+1
+             * @param hv Array containing all y-momentums from cell 0 to n+1
+             * @param row Row
+             */
+            void setMomentumColumn(const RealType* hu, const RealType* hv, int col);
+            /**
+             * Sets the bathymetry in one column. Also includes the ghost cells at the borders!
+             * @param h Array containing all bathymetry values from cell 0 to n+1
+             * @param row Row
+             */
+            void setBathymetryColumn(const RealType* b, int col);
     };
 };

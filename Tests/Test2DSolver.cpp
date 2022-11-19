@@ -14,19 +14,20 @@ TEST_CASE("2D Solver with 1 row acts like 1D solver") {
 
   RealType h[6] = {a, a, b, c, d, d};
   RealType hu[6] = {c, c, -d, a, -b, -b};
+  RealType bath[6] = {-b, -b, -c, -d, -a, -a};
 
 
   Blocks::DimensionalSplitting dimSplit{4, 1, 1, 1};
   for (int row=0; row<3; row++) {
     dimSplit.setWaterHeightRow(h, row);
     dimSplit.setMomentumRow(hu, new RealType[6]{0.0}, row);
-    dimSplit.setBathymetryRow(new RealType[6]{0.0}, row);
+    dimSplit.setBathymetryRow(bath, row);
   }
   dimSplit.computeNumericalFluxes();
   dimSplit.updateUnknowns(dimSplit.getMaxTimeStep());
 
 
-  Blocks::WavePropagationBlock1D block1D{h, hu, 4, 1};
+  Blocks::WavePropagationBlock1D block1D{h, hu, bath,4, 1};
   block1D.computeNumericalFluxes();
   block1D.updateUnknowns(dimSplit.getMaxTimeStep());
 
@@ -51,19 +52,21 @@ TEST_CASE("2D Solver with 1 column acts like 1D solver") {
 
   RealType h[6] = {a, a, b, c, d, d};
   RealType hu[6] = {c, c, -d, a, -b, -b};
+  RealType bath[6] = {-b, -b, -c, -d, -a, -a};
+
 
 
   Blocks::DimensionalSplitting dimSplit{1, 4, 1, 1};
-  for (int i=0; i<6; i++) {
-    dimSplit.setWaterHeightRow(new RealType[3]{h[i], h[i], h[i]}, i);
-    dimSplit.setMomentumRow(new RealType[3]{0.0}, new RealType[3]{hu[i], hu[i], hu[i]}, i);
-    dimSplit.setBathymetryRow(new RealType[3]{0.0}, i);
+  for (int col=0; col<3; col++) {
+    dimSplit.setWaterHeightColumn(h, col);
+    dimSplit.setMomentumColumn(new RealType[6]{0.0}, hu, col);
+    dimSplit.setBathymetryColumn(bath, col);
   }
   dimSplit.computeNumericalFluxes();
   dimSplit.updateUnknowns(dimSplit.getMaxTimeStep());
 
 
-  Blocks::WavePropagationBlock1D block1D{h, hu, 4, 1};
+  Blocks::WavePropagationBlock1D block1D{h, hu, bath,4, 1};
   block1D.computeNumericalFluxes();
   block1D.updateUnknowns(dimSplit.getMaxTimeStep());
 
