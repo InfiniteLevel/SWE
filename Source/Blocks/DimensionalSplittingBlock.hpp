@@ -10,7 +10,7 @@ namespace Blocks {
         private:
             Solvers::FWaveSolver1D<RealType> solver_;
 
-            //! net-updates for the heights of the cells on the left sides of the vertical edges.
+    //! net-updates for the heights of the cells on the left sides of the vertical edges.
     Tools::Float2D<RealType> hNetUpdatesLeft_;
     //! net-updates for the heights of the cells on the right sides of the vertical edges.
     Tools::Float2D<RealType> hNetUpdatesRight_;
@@ -30,14 +30,36 @@ namespace Blocks {
     //! net-updates for the y-momentums of the cells above the horizontal edges.
     Tools::Float2D<RealType> hvNetUpdatesAbove_;
 
-            void computeNumericalFluxesY();
+    /**
+     * @brief Computes new numerical fluxes in x-direction
+     * \note{only called after computeNumericalFluxes}
+     */
+    void computeNumericalFluxesY();
 
-        public:
-            DimensionalSplitting(int nx, int ny, RealType dx, RealType dy);
+  public:
+    /**
+     * @brief Construct a new Blocks::DimensionalSplitting::DimensionalSplitting - Block
+     *
+     * @param nx number of cells in x-direction of the computational domain
+     * @param ny number of cells in y-direction of the computational domain
+     * @param dx Mesh-size of the cartesian grid in x-direction
+     * @param dy Mesh-size of the cartesian grid in y-direction
+     */
+    DimensionalSplitting(int nx, int ny, RealType dx, RealType dy);
 
-            void computeNumericalFluxes();
+    /**
+     * @brief Computes new numerical fluxes in x-direction
+     *
+     */
+    void computeNumericalFluxes();
 
-            void updateUnknowns(RealType dt);
+    /**
+     * @brief Updates all Cells: first x-Fluxes are applied, afterwards y-Fluxes are computed by 
+     * computeNumericalFluxesY() and applied.
+     * \note{Important: Call computeNumericalFluxes() before calling thisfunction!}
+     * @param dt Size of the time step
+     */
+    void updateUnknowns(RealType dt);
 
             /**
              * Sets the water height in one row. Also includes the ghost cells at the borders!
@@ -77,5 +99,5 @@ namespace Blocks {
              * @param row Row
              */
             void setBathymetryColumn(const RealType* b, int col);
-    };
-};
+  };
+}; // namespace Blocks

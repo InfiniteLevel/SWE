@@ -2,6 +2,7 @@
 
 #include <cassert>
 
+
 Blocks::DimensionalSplitting::DimensionalSplitting(int nx, int ny, RealType dx, RealType dy):
   Block(nx, ny, dx, dy),
   hNetUpdatesLeft_(nx + 1, ny + 2),
@@ -14,7 +15,8 @@ Blocks::DimensionalSplitting::DimensionalSplitting(int nx, int ny, RealType dx, 
   hvNetUpdatesAbove_(nx, ny + 1) {}
 
 
-//only call after computeNumericalFluxes
+
+
 void Blocks::DimensionalSplitting::computeNumericalFluxesY(){
     
 #ifndef NDEBUG
@@ -25,6 +27,7 @@ void Blocks::DimensionalSplitting::computeNumericalFluxesY(){
     for (int j = 1; j < ny_ + 2; j++) {
       RealType maxEdgeSpeed = RealType(0.0);
 
+      // Uses 1D-FWaveSolver to compute column-updates
       solver_.computeNetUpdates(
         h_[i][j - 1],
         h_[i][j],
@@ -39,7 +42,7 @@ void Blocks::DimensionalSplitting::computeNumericalFluxesY(){
         maxEdgeSpeed
       );
 
-// Update the thread-local maximum wave speed
+// Checks for CFL-Condition in y-Direction if Debugflag is set. (precisely: NDEBUG is not set)
 #ifndef NDEBUG
       maxWaveSpeedY = std::max(maxWaveSpeedY, maxEdgeSpeed);
 #endif
@@ -52,6 +55,7 @@ void Blocks::DimensionalSplitting::computeNumericalFluxesY(){
 #endif
 }
 
+
 void Blocks::DimensionalSplitting::computeNumericalFluxes() {
   RealType maxWaveSpeed = RealType(0.0);
 
@@ -59,7 +63,7 @@ void Blocks::DimensionalSplitting::computeNumericalFluxes() {
     for (int j = 0; j < ny_ + 2; ++j) {
       RealType maxEdgeSpeed = RealType(0.0);
 
-      // Uses 1D-FWaveSolver to compute updates
+      // Uses 1D-FWaveSolver to compute row-updates
       solver_.computeNetUpdates(
         h_[i - 1][j],
         h_[i][j],
@@ -74,17 +78,18 @@ void Blocks::DimensionalSplitting::computeNumericalFluxes() {
         maxEdgeSpeed
       );
 
-      // Update the thread-local maximum wave speed
+      // Update the maximum wave speed
       maxWaveSpeed = std::max(maxWaveSpeed, maxEdgeSpeed);
     }
   }
 
-
+  
   assert(maxWaveSpeed != 0);
   maxTimeStep_ = RealType{0.4} * (dx_ / maxWaveSpeed);
 
 
 }
+
 
 void Blocks::DimensionalSplitting::updateUnknowns(RealType dt) {
     
@@ -99,7 +104,6 @@ void Blocks::DimensionalSplitting::updateUnknowns(RealType dt) {
 
     }
     
-    //computeYNumFlux
     computeNumericalFluxesY();
 
     for (int i = 1; i < nx_ + 1; i++) {
