@@ -56,7 +56,7 @@ namespace Blocks {
     /**
      * @brief Updates all Cells: first x-Fluxes are applied, afterwards y-Fluxes are computed by 
      * computeNumericalFluxesY() and applied.
-     * \note{Important: Call computeNumericalFluxes() before calling thisfunction!}
+     * \note Important: Call computeNumericalFluxes() before calling this function!
      * @param dt Size of the time step
      */
     void updateUnknowns(RealType dt);
