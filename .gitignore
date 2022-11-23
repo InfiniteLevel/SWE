@@ -67,3 +67,5 @@ dkms.conf
 # Misc
 .DS_Store
 .vscode
+.idea
+cmake-build-debug

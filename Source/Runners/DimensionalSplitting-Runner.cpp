@@ -4,6 +4,7 @@
 #include "Blocks/DimensionalSplittingBlock.hpp"
 #include "Scenarios/BathymetryDamBreakScenario.hpp"
 #include "Scenarios/RadialDamBreakScenario.hpp"
+#include "Scenarios/ArtificialTsunamiScenario.hpp"
 #include "Tools/Args.hpp"
 #include "Tools/Logger.hpp"
 #include "Tools/RealType.hpp"
@@ -41,7 +42,7 @@ int main(int argc, char** argv) {
   ); //! Number of checkpoints for visualization (at each checkpoint in time, an output file is written).
 
   // Scenario
-  Scenarios::RadialDamBreakScenario scenario;
+  Scenarios::ArtificialTsunamiScenario scenario;
 
   // Compute the size of a single cell
   RealType cellSizeX = (scenario.getBoundaryPos(BoundaryEdge::Right) - scenario.getBoundaryPos(BoundaryEdge::Left))
