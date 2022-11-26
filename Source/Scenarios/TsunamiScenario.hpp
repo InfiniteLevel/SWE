@@ -14,7 +14,7 @@ namespace Scenarios {
    */
   class TsunamiScenario: public Scenario {
   public:
-    TsunamiScenario(std::string &filename, std::string &filenameDisplacement, double simulationEndTime, BoundaryType boundaryType);
+    TsunamiScenario(std::string &filename, std::string &filenameDisplacement, double simulationEndTime, BoundaryType boundaryTypeLeft, BoundaryType boundaryTypeTop, BoundaryType boundaryTypeRight, BoundaryType boundaryTypeBottom);
     ~TsunamiScenario() override = default;
     
     RealType getWaterHeight(RealType x, RealType y) const override;
@@ -30,7 +30,6 @@ namespace Scenarios {
     std::string filenameBathymetry_;
     std::string filenameDisplacement_;
     double simulationEndTime_;
-    BoundaryType boundaryType_;
     int nxBathymetry_;
     int nyBathymetry_;
     int nxDisplacement_;
@@ -43,6 +42,10 @@ namespace Scenarios {
     RealType dyBathymetry_;
     RealType dxDisplacement_;
     RealType dyDisplacement_;
+    BoundaryType boundaryTypeLeft_;
+    BoundaryType boundaryTypeTop_;
+    BoundaryType boundaryTypeRight_;
+    BoundaryType boundaryTypeBottom_;
 
     /**
      * Opens a file and extracts the dimensions of an attribute

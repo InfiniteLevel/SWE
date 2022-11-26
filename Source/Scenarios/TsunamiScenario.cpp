@@ -6,12 +6,11 @@ using namespace netCDF;
 
 bool warnedAboutEmptyFilePath = false;
 
-Scenarios::TsunamiScenario::TsunamiScenario(std::string &filenameBathymetry, std::string &filenameDisplacement, double simulationEndTime, BoundaryType boundaryType):
+Scenarios::TsunamiScenario::TsunamiScenario(std::string &filenameBathymetry, std::string &filenameDisplacement, double simulationEndTime, BoundaryType boundaryTypeLeft, BoundaryType boundaryTypeTop, BoundaryType boundaryTypeRight, BoundaryType boundaryTypeBottom):
     Scenario(),
     filenameBathymetry_(filenameBathymetry),
     filenameDisplacement_(filenameDisplacement),
     simulationEndTime_(simulationEndTime),
-    boundaryType_(boundaryType),
     nxBathymetry_(getAttributeSize(filenameBathymetry, "x")),
     nyBathymetry_(getAttributeSize(filenameBathymetry, "y")),
     nxDisplacement_(getAttributeSize(filenameDisplacement, "x")),
@@ -31,7 +30,11 @@ Scenarios::TsunamiScenario::TsunamiScenario(std::string &filenameBathymetry, std
     dxBathymetry_((boundaries[1] - boundaries[0]) / nxBathymetry_),
     dyBathymetry_((boundaries[3] - boundaries[2]) / nyBathymetry_),
     dxDisplacement_((boundariesDisplacement[1] - boundariesDisplacement[0]) / nxDisplacement_),
-    dyDisplacement_((boundariesDisplacement[3] - boundariesDisplacement[2]) / nyDisplacement_){
+    dyDisplacement_((boundariesDisplacement[3] - boundariesDisplacement[2]) / nyDisplacement_),
+    boundaryTypeLeft_(boundaryTypeLeft),
+    boundaryTypeTop_(boundaryTypeTop),
+    boundaryTypeRight_(boundaryTypeRight),
+    boundaryTypeBottom_(boundaryTypeBottom){
         readFiles();
     }
 
@@ -85,7 +88,15 @@ RealType Scenarios::TsunamiScenario::getBathymetry([[maybe_unused]] RealType x, 
 double Scenarios::TsunamiScenario::getEndSimulationTime() const { return simulationEndTime_; }
 
 BoundaryType Scenarios::TsunamiScenario::getBoundaryType([[maybe_unused]] BoundaryEdge edge) const {
-  return boundaryType_;
+  if(edge == BoundaryEdge::Left){
+    return boundaryTypeLeft_;
+  } if(edge == BoundaryEdge::Top){
+    return boundaryTypeTop_;
+  } if(edge == BoundaryEdge::Right){
+    return boundaryTypeRight_;
+  } if(edge == BoundaryEdge::Bottom){
+    return boundaryTypeBottom_;
+  }
 }
 
 RealType Scenarios::TsunamiScenario::getBoundaryPos(BoundaryEdge edge) const {
@@ -134,7 +145,7 @@ void Scenarios::TsunamiScenario::readFiles() {
 int Scenarios::TsunamiScenario::getAttributeSize(const std::string& filename, const std::string& attribute) {
   if(filename == "" && !warnedAboutEmptyFilePath){
     warnedAboutEmptyFilePath = true;
-    std::cout << "You are using the default (empty) path for the bathymetry or displacement file. This may cause problems. To see how to pass paths, call the program with the --help flag.\n";
+    std::cout << "Warning: You are using the default (empty) path for the bathymetry or displacement file. This may cause problems. To see how to pass paths, call the program with the --help flag.\n";
   }
   NcFile file(filename, NcFile::read);
   NcVar  attr = file.getVar(attribute);
