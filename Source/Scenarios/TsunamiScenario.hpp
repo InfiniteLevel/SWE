@@ -27,7 +27,6 @@ namespace Scenarios {
     BoundaryType getBoundaryType(BoundaryEdge edge) const override;
     RealType     getBoundaryPos(BoundaryEdge edge) const override;
   private:
-    bool warnedAboutEmptyFilePath_;
     std::string filenameBathymetry_;
     std::string filenameDisplacement_;
     double simulationEndTime_;
