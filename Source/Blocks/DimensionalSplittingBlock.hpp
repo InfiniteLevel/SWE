@@ -100,4 +100,4 @@ namespace Blocks {
              */
             void setBathymetryColumn(const RealType* b, int col);
   };
-}; // namespace Blocks
+} // namespace Blocks

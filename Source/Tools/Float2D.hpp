@@ -71,6 +71,17 @@ namespace Tools {
       }
     }
 
+    Float2D(size_t cols, size_t rows, bool allocateMemory = true):
+      rows_(int(rows)),
+      cols_(int(cols)),
+      data_(nullptr),
+      allocateMemory_(allocateMemory) {
+
+      if (allocateMemory_) {
+        data_ = new T[rows * cols];
+      }
+    }
+
     /**
      * Constructor:
      * takes size of the 2D array as parameters and creates a respective Float2D object;
