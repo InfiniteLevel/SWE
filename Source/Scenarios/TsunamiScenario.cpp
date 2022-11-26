@@ -4,6 +4,7 @@
 #include <cassert>
 using namespace netCDF;
 
+bool warnedAboutEmptyFilePath = false;
 
 Scenarios::TsunamiScenario::TsunamiScenario(std::string &filenameBathymetry, std::string &filenameDisplacement, double simulationEndTime, BoundaryType boundaryType):
     Scenario(),
@@ -131,6 +132,10 @@ void Scenarios::TsunamiScenario::readFiles() {
 }
 
 int Scenarios::TsunamiScenario::getAttributeSize(const std::string& filename, const std::string& attribute) {
+  if(filename == "" && !warnedAboutEmptyFilePath){
+    warnedAboutEmptyFilePath = true;
+    std::cout << "You are using the default (empty) path for the bathymetry or displacement file. This may cause problems. To see how to pass paths, call the program with the --help flag.\n";
+  }
   NcFile file(filename, NcFile::read);
   NcVar  attr = file.getVar(attribute);
   return int(attr.getDim(0).getSize());
