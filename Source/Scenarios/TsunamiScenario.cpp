@@ -82,7 +82,13 @@ RealType Scenarios::TsunamiScenario::getOriginalBathymetry(RealType x, RealType 
 
 RealType Scenarios::TsunamiScenario::getBathymetry([[maybe_unused]] RealType x, [[maybe_unused]] RealType y)
   const {
-  return getOriginalBathymetry(x, y) + getDisplacement(x, y);
+   auto erg = getOriginalBathymetry(x, y) + getDisplacement(x, y);
+  if(-20 <= erg && erg < 0){
+    return RealType(-20);
+  }else if (0 <= erg && erg <= 20){
+    return RealType(20);
+  }
+  return erg;
 }
 
 double Scenarios::TsunamiScenario::getEndSimulationTime() const { return simulationEndTime_; }
