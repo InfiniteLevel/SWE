@@ -1,7 +1,7 @@
 #include "TsunamiScenario.hpp"
 
 #include <cmath>
-#include <netcdf.h>
+#include <cassert>
 using namespace netCDF;
 
 

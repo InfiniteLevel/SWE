@@ -25,6 +25,9 @@ int main(int argc, char** argv) {
   args.addOption("displacement", 'd', "Path to the .nc file containing displacement values for custom scenario");
   args.addOption("output-basepath", 'o', "Output base file name");
   args.addOption("number-of-checkpoints", 'n', "Number of checkpoints to write output files");
+  args.addOption("simulation-endtime", 't', "Time in seconds the simulation includes");
+  args.addOption("boundary-conditions", 'c', "Boundary-Conditions for the edges of the scenario, one of the following: Outflow, Wall, Inflow, Connect, Passive");
+  
 
   Tools::Args::Result ret = args.parse(argc, argv);
 
@@ -45,9 +48,29 @@ int main(int argc, char** argv) {
   int         numberOfCheckPoints = args.getArgument<int>(
     "number-of-checkpoints", 20
   ); //! Number of checkpoints for visualization (at each checkpoint in time, an output file is written).
+  double        simulationEndTime  = args.getArgument<double>("simulation-endtime", 15);
+  std::string   boundaryTypeString  = args.getArgument<std::string>("boundary-conditions", "Outflow");
+
+
+  auto boundaryType = BoundaryType::Outflow;
+
+  if(boundaryTypeString == "Outflow"){
+    boundaryType = BoundaryType::Outflow;
+  }else if(boundaryTypeString == "Wall"){
+    boundaryType = BoundaryType::Wall;
+  }else if(boundaryTypeString == "Inflow"){
+    boundaryType = BoundaryType::Inflow;
+  }else if(boundaryTypeString == "Connect"){
+    boundaryType = BoundaryType::Connect;
+  }else if(boundaryTypeString == "Passive"){
+    boundaryType = BoundaryType::Passive;
+  }else{
+    std::cout << "Warning: boundary type specified does not exist, using default type Outflow\n";
+  }
+
 
   // Scenario
-  Scenarios::TsunamiScenario scenario = Scenarios::TsunamiScenario{bathymetry, displacement, 1, BoundaryType::Wall};
+  Scenarios::TsunamiScenario scenario = Scenarios::TsunamiScenario{bathymetry, displacement, simulationEndTime, boundaryType};
 
   // Compute the size of a single cell
   RealType cellSizeX = (scenario.getBoundaryPos(BoundaryEdge::Right) - scenario.getBoundaryPos(BoundaryEdge::Left))
