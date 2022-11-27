@@ -36,8 +36,8 @@ TEST_CASE("Scenario reads original bathymetry and displacement files correctly a
     for(int y{0}; y < 10; ++y){
         expectedDisplacement[9][y] = RealType(y);
     }
-    std::string filepath1{"../TestFiles/Test1BathymetryFile.nc"};
-    std::string filepath2{"../TestFiles/Test1DisplacementFile.nc"};
+    std::string filepath1{"/../../TestFiles/Test1BathymetryFile.nc"};
+    std::string filepath2{"/../../TestFiles/Test1DisplacementFile.nc"};
     Scenarios::TsunamiScenario tsunamiScenario{filepath1, filepath1, double(20), BoundaryType::Outflow, BoundaryType::Outflow, BoundaryType::Outflow, BoundaryType::Outflow};
     for(int x{0}; x < 10; ++x){
         for(int y{0}; y < 10; ++y){
