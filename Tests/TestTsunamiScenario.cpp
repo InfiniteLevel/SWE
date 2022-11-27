@@ -36,17 +36,17 @@ TEST_CASE("Scenario reads original bathymetry and displacement files correctly a
     for(int y{0}; y < 10; ++y){
         expectedDisplacement[9][y] = RealType(y);
     }
-    std::string filepath1{"/../../TestFiles/Test1BathymetryFile.nc"};
+    std::string filepath1{"/../../TestFiles/Test1BathymetryFile.nc"}; // Hinweis: funktioniert bei mir lokal nicht, indem man den Pfad so angibt, aber vllt bei Linux schon ka
     std::string filepath2{"/../../TestFiles/Test1DisplacementFile.nc"};
-    Scenarios::TsunamiScenario tsunamiScenario{filepath1, filepath1, double(20), BoundaryType::Outflow, BoundaryType::Outflow, BoundaryType::Outflow, BoundaryType::Outflow};
+    Scenarios::TsunamiScenario tsunamiScenario{filepath1, filepath2, double(20), BoundaryType::Outflow, BoundaryType::Outflow, BoundaryType::Outflow, BoundaryType::Outflow};
     for(int x{0}; x < 10; ++x){
         for(int y{0}; y < 10; ++y){
-            REQUIRE(tsunamiScenario.getOriginalBathymetry(RealType(x),RealType(y)) == expectedOriginalBathymetry[x][y]);
+            REQUIRE(tsunamiScenario.getOriginalBathymetry(RealType(x),RealType(y)) == expectedOriginalBathymetry[y][x]);
         }
     }
     for(int x{0}; x < 10; ++x){
         for(int y{0}; y < 10; ++y){
-            REQUIRE(tsunamiScenario.getDisplacement(RealType(x),RealType(y)) == expectedDisplacement[x][y]);
+            REQUIRE(tsunamiScenario.getDisplacement(RealType(x),RealType(y)) == expectedDisplacement[y][x]);
         }
     }
 }
