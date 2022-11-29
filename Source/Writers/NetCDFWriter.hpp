@@ -136,7 +136,7 @@ namespace Writers {
      * 
      * @param currentCheckpoints number of current checkpoints
      */
-    void writeCurrentCheckpoints(int currentCheckpoints);
+    //void writeCurrentCheckpoints(int currentCheckpoints);
 
     /**
      * @brief Force the writer to sync the file with the disk to prevent files being in temporal memory cache when a crash occurs, maybe call every few iterations

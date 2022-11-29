@@ -153,7 +153,39 @@ void Blocks::DimensionalSplitting::setBathymetryColumn(const RealType* b, int co
   }
 }
 
-void Blocks::DimensionalSplitting::updateMomentum(Tools::Float2D<RealType>& momentumX, Tools::Float2D<RealType>& momentumY){
-  hu_ = Tools::Float2D<RealType>(momentumX);
-  hv_ = Tools::Float2D<RealType>(momentumY);
+void Blocks::DimensionalSplitting::initialiseScenarioFromCheckpoint(
+  RealType offsetX, RealType offsetY, Scenarios::CheckpointScenario& scenario, const bool useMultipleBlocks
+) {
+  offsetX_ = offsetX;
+  offsetY_ = offsetY;
+
+  // Initialize water height and discharge
+  for (int i = 1; i <= nx_; i++) {
+    for (int j = 1; j <= ny_; j++) {
+      RealType x = offsetX + (i - RealType(0.5)) * dx_;
+      RealType y = offsetY + (j - RealType(0.5)) * dy_;
+      h_[i][j]   = scenario.getWaterHeight(x, y);
+      hu_[i][j]  = scenario.getHu(x,y);
+      hv_[i][j]  = scenario.getHv(x,y);
+    }
+  }
+
+  // Initialize bathymetry
+  for (int i = 0; i <= nx_ + 1; i++) {
+    for (int j = 0; j <= ny_ + 1; j++) {
+      b_[i][j] = scenario.getBathymetry(offsetX + (i - RealType(0.5)) * dx_, offsetY + (j - RealType(0.5f)) * dy_);
+    }
+  }
+
+  // In the case of multiple blocks the calling routine takes care about proper boundary conditions.
+  if (useMultipleBlocks == false) {
+    // Obtain boundary conditions for all four edges from scenario
+    setBoundaryType(BoundaryEdge::Left, scenario.getBoundaryType(BoundaryEdge::Left));
+    setBoundaryType(BoundaryEdge::Right, scenario.getBoundaryType(BoundaryEdge::Right));
+    setBoundaryType(BoundaryEdge::Bottom, scenario.getBoundaryType(BoundaryEdge::Bottom));
+    setBoundaryType(BoundaryEdge::Top, scenario.getBoundaryType(BoundaryEdge::Top));
+  }
+
+  // Perform update after external write to variables
+  synchAfterWrite();
 }

@@ -240,10 +240,10 @@ void Writers::NetCDFWriter::writeCheckpointVariablesStatic(BoundaryType left, Bo
   ncPutAttText(NC_GLOBAL, "simulation-endtime", simulationEndTimeString.c_str());
 }
 
-void Writers::NetCDFWriter::writeCurrentCheckpoints(int currentCheckpoints){
+/*void Writers::NetCDFWriter::writeCurrentCheckpoints(int currentCheckpoints){
   std::string currentCheckpointsString = std::to_string(currentCheckpoints);
   ncPutAttText(NC_GLOBAL, "current-checkpoints", currentCheckpointsString.c_str());
-}
+}*/
 
 void Writers::NetCDFWriter::forceSync(){
   nc_sync(dataFile_);

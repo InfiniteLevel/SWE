@@ -9,14 +9,14 @@ Scenarios::CheckpointScenario::CheckpointScenario(std::string &filename):
     filename_(filename),
     simulationEndTime_(calculateSimulationEndTime()),
     totalCheckpoints_(calculateTotalCheckpoints()),
-    currentCheckpoints_(calculateCurrentCheckpoints()),
+    //currentCheckpoints_(calculateCurrentCheckpoints()), //not necessary, costs performance?
     boundaryTypeLeft_(getLeftBoundary()),
     boundaryTypeTop_(getTopBoundary()),
     boundaryTypeRight_(getRightBoundary()),
     boundaryTypeBottom_(getBottomBoundary()),
     currentTime_(getLastValue(filename_, "time")),
-    nx_(getAttributeSize(filename_, "x")),
-    ny_(getAttributeSize(filename_, "y")),
+    nx_(calculateNX()),
+    ny_(calculateNY()),
     dx_((boundaries_[1] - boundaries_[0]) / (nx_-1)),
     dy_((boundaries_[3] - boundaries_[2]) / (ny_-1)),
     //maybe won't give an appropriate result, as time may be specified as unlimited, solution: add global attribute current number of timesteps, might be the same as currentCheckpoints
@@ -65,6 +65,38 @@ RealType Scenarios::CheckpointScenario::getBathymetry(RealType x, RealType y) co
   else if (scaledY > ny_ - 1)
     scaledY = ny_ - 1;
   return b_[scaledX][scaledY];
+}
+
+RealType Scenarios::CheckpointScenario::getHu(RealType x, RealType y) const{
+  int scaledX     = int(round((x - boundaries_[0]) / dx_));
+  int scaledY     = int(round((y - boundaries_[2]) / dy_));
+
+  //rounding might create indices which are out of bounds
+  if (scaledX < 0)
+    scaledX = 0;
+  else if (scaledX > nx_ - 1)
+    scaledX = nx_ - 1;
+  if (scaledY < 0)
+    scaledY = 0;
+  else if (scaledY > ny_ - 1)
+    scaledY = ny_ - 1;
+  return hu_[scaledX][scaledY];
+}
+
+RealType Scenarios::CheckpointScenario::getHv(RealType x, RealType y) const{
+  int scaledX     = int(round((x - boundaries_[0]) / dx_));
+  int scaledY     = int(round((y - boundaries_[2]) / dy_));
+
+  //rounding might create indices which are out of bounds
+  if (scaledX < 0)
+    scaledX = 0;
+  else if (scaledX > nx_ - 1)
+    scaledX = nx_ - 1;
+  if (scaledY < 0)
+    scaledY = 0;
+  else if (scaledY > ny_ - 1)
+    scaledY = ny_ - 1;
+  return hv_[scaledX][scaledY];
 }
 
 Tools::Float2D<RealType> Scenarios::CheckpointScenario::getWaterMomentumX() const{
@@ -131,7 +163,7 @@ void Scenarios::CheckpointScenario::readFile() {
   for (int j = 0; j < ny_; j++) {
     for (int i = 0; i < nx_; i++) {
       RealType tem;
-      h.getVar(std::vector<size_t>{static_cast<unsigned long>(currentCheckpoints_), static_cast<unsigned long>(j), static_cast<unsigned long>(i)}, &tem);
+      h.getVar(std::vector<size_t>{static_cast<unsigned long>(nTime_-1), static_cast<unsigned long>(j), static_cast<unsigned long>(i)}, &tem);
       h_[i][j] = tem;
     }
   }
@@ -139,7 +171,7 @@ void Scenarios::CheckpointScenario::readFile() {
   for (int j = 0; j < ny_; j++) {
     for (int i = 0; i < nx_; i++) {
       RealType tem;
-      hu.getVar(std::vector<size_t>{static_cast<unsigned long>(currentCheckpoints_), static_cast<unsigned long>(j), static_cast<unsigned long>(i)}, &tem);
+      hu.getVar(std::vector<size_t>{static_cast<unsigned long>(nTime_-1), static_cast<unsigned long>(j), static_cast<unsigned long>(i)}, &tem);
       hu_[i][j] = tem;
     }
   }
@@ -147,7 +179,7 @@ void Scenarios::CheckpointScenario::readFile() {
   for (int j = 0; j < ny_; j++) {
     for (int i = 0; i < nx_; i++) {
       RealType tem;
-      hv.getVar(std::vector<size_t>{static_cast<unsigned long>(currentCheckpoints_), static_cast<unsigned long>(j), static_cast<unsigned long>(i)}, &tem);
+      hv.getVar(std::vector<size_t>{static_cast<unsigned long>(nTime_-1), static_cast<unsigned long>(j), static_cast<unsigned long>(i)}, &tem);
       hv_[i][j] = tem;
     }
   }
@@ -174,6 +206,18 @@ RealType Scenarios::CheckpointScenario::getLastValue(const std::string& filename
     RealType res;
     attr.getVar(std::vector<size_t>{maxIndex}, &res);
     return res;
+}
+
+int Scenarios::CheckpointScenario::calculateNX(){
+    NcFile file(filename_, NcFile::read);
+    auto dim = file.getDim("x");
+    return dim.getSize();
+}
+
+int Scenarios::CheckpointScenario::calculateNY(){
+    NcFile file(filename_, NcFile::read);
+    auto dim = file.getDim("y");
+    return dim.getSize();
 }
 
 
@@ -214,13 +258,13 @@ int Scenarios::CheckpointScenario::calculateTotalCheckpoints(){
     return std::stoi(res);
 }
 
-int Scenarios::CheckpointScenario::calculateCurrentCheckpoints(){
+/*int Scenarios::CheckpointScenario::calculateCurrentCheckpoints(){
     NcFile file(filename_, NcFile::read);
     auto att = file.getAtt("current-checkpoints");
     std::string res;
     att.getValues(res);
     return std::stoi(res);
-}
+}*/
 
 BoundaryType Scenarios::CheckpointScenario::getLeftBoundary(){
     NcFile file(filename_, NcFile::read);
@@ -262,9 +306,9 @@ int Scenarios::CheckpointScenario::getTotalCheckpoints(){
     return totalCheckpoints_;
 }
 
-int Scenarios::CheckpointScenario::getCurrentCheckpoints(){
+/*int Scenarios::CheckpointScenario::getCurrentCheckpoints(){
     return currentCheckpoints_;
-}
+}*/
 
 double Scenarios::CheckpointScenario::getCurrentTime(){
     return currentTime_;
@@ -273,4 +317,21 @@ double Scenarios::CheckpointScenario::getCurrentTime(){
 int Scenarios::CheckpointScenario::getCurrentTimestep(){
     return nTime_;
 }
+
+RealType Scenarios::CheckpointScenario::getCellSizeX(){
+    return dx_;
+}
+
+RealType Scenarios::CheckpointScenario::getCellSizeY(){
+    return dy_;
+}
+
+int Scenarios::CheckpointScenario::getNumberOfCellsX(){
+    return nx_;
+}
+
+int Scenarios::CheckpointScenario::getNumberOfCellsY(){
+    return ny_;
+}
+
 

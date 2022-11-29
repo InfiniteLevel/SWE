@@ -19,6 +19,9 @@ namespace Scenarios {
     
     RealType getWaterHeight(RealType x, RealType y) const override;
     RealType getBathymetry(RealType x, RealType y) const override;
+    RealType getHu(RealType x, RealType y) const;
+    RealType getHv(RealType x, RealType y) const;
+
     Tools::Float2D<RealType> getWaterMomentumX() const;
     Tools::Float2D<RealType> getWaterMomentumY() const;
 
@@ -36,6 +39,14 @@ namespace Scenarios {
     double getCurrentTime();
 
     int getCurrentTimestep();
+
+    RealType getCellSizeX();
+
+    RealType getCellSizeY();
+
+    int getNumberOfCellsX();
+
+    int getNumberOfCellsY();
   private:
     std::string filename_;
     double simulationEndTime_;
@@ -43,7 +54,7 @@ namespace Scenarios {
     int ny_;
     int nTime_;
     int totalCheckpoints_;
-    int currentCheckpoints_;
+    //int currentCheckpoints_;
     double currentTime_;
     Tools::Float2D<RealType> b_;
     Tools::Float2D<RealType> h_;
@@ -85,7 +96,7 @@ namespace Scenarios {
 
     int calculateTotalCheckpoints();
 
-    int calculateCurrentCheckpoints();
+    //int calculateCurrentCheckpoints();
 
     BoundaryType getLeftBoundary();
 
@@ -94,6 +105,10 @@ namespace Scenarios {
     BoundaryType getRightBoundary();
 
     BoundaryType getBottomBoundary();
+
+    int calculateNX();
+
+    int calculateNY();
   };
 
 } // namespace Scenarios
