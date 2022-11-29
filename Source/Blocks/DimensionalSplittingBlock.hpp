@@ -99,5 +99,13 @@ namespace Blocks {
              * @param row Row
              */
             void setBathymetryColumn(const RealType* b, int col);
+
+            /**
+             * @brief Update the momentum Matrixes
+             * 
+             * @param momentumX the hu matrix
+             * @param momentumY the hv matrix
+             */
+            void updateMomentum(Tools::Float2D<RealType>& momentumX, Tools::Float2D<RealType>& momentumY);
   };
 } // namespace Blocks

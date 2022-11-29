@@ -152,3 +152,8 @@ void Blocks::DimensionalSplitting::setBathymetryColumn(const RealType* b, int co
     b_[col][i] = b[i];
   }
 }
+
+void Blocks::DimensionalSplitting::updateMomentum(Tools::Float2D<RealType>& momentumX, Tools::Float2D<RealType>& momentumY){
+  hu_ = Tools::Float2D<RealType>(momentumX);
+  hv_ = Tools::Float2D<RealType>(momentumY);
+}

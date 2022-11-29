@@ -53,6 +53,24 @@ void Writers::NetCDFWriter::ncPutAttText(int varid, const char* name, const char
   nc_put_att_text(dataFile_, varid, name, strlen(value), value);
 }
 
+std::string Writers::NetCDFWriter::boundaryTypeToString(BoundaryType boundaryType){
+      if(boundaryType == BoundaryType::Outflow){
+        return "Outflow";
+      }
+      if(boundaryType == BoundaryType::Wall){
+        return "Wall";
+      }
+      if(boundaryType == BoundaryType::Inflow){
+        return "Inflow";
+      }
+      if(boundaryType == BoundaryType::Connect){
+        return "Connect";
+      }
+      if(boundaryType == BoundaryType::Passive){
+        return "Passive";
+      }
+    }
+
 Writers::NetCDFWriter::NetCDFWriter(
   const std::string&              baseName,
   const Tools::Float2D<RealType>& bathymetry,
@@ -210,6 +228,25 @@ void Writers::NetCDFWriter::writeTimeStep(
   if (flush_ > 0 && timeStep_ % flush_ == 0) {
     nc_sync(dataFile_);
   }
+}
+void Writers::NetCDFWriter::writeCheckpointVariablesStatic(BoundaryType left, BoundaryType top, BoundaryType right, BoundaryType bottom, int totalCheckpoints, double simulationEndTime){
+  ncPutAttText(NC_GLOBAL, "left-boundary", boundaryTypeToString(left).c_str());
+  ncPutAttText(NC_GLOBAL, "top-boundary", boundaryTypeToString(left).c_str());
+  ncPutAttText(NC_GLOBAL, "right-boundary", boundaryTypeToString(left).c_str());
+  ncPutAttText(NC_GLOBAL, "bottom-boundary", boundaryTypeToString(left).c_str());
+  std::string totalCheckpointsString = std::to_string(totalCheckpoints);
+  std::string simulationEndTimeString = std::to_string(simulationEndTime);
+  ncPutAttText(NC_GLOBAL, "total-checkpoints", totalCheckpointsString.c_str());
+  ncPutAttText(NC_GLOBAL, "simulation-endtime", simulationEndTimeString.c_str());
+}
+
+void Writers::NetCDFWriter::writeCurrentCheckpoints(int currentCheckpoints){
+  std::string currentCheckpointsString = std::to_string(currentCheckpoints);
+  ncPutAttText(NC_GLOBAL, "current-checkpoints", currentCheckpointsString.c_str());
+}
+
+void Writers::NetCDFWriter::forceSync(){
+  nc_sync(dataFile_);
 }
 
 #endif

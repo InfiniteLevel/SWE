@@ -6,6 +6,7 @@
 #include "Scenarios/RadialDamBreakScenario.hpp"
 #include "Scenarios/ArtificialTsunamiScenario.hpp"
 #include "Scenarios/TsunamiScenario.hpp"
+#include "Scenarios/CheckpointScenario.hpp"
 #include "Tools/Args.hpp"
 #include "Tools/Logger.hpp"
 #include "Tools/RealType.hpp"
@@ -31,7 +32,7 @@ int main(int argc, char** argv) {
   args.addOption("boundary-condition-top", 'u', "Boundary-Condition for the top wall, overrides the boundary-conditions flag's value, must be one of the following: Outflow, Wall, Inflow, Connect, Passive; Only supported for Tsunami Scenario");
   args.addOption("boundary-condition-right", 'r', "Boundary-Condition for the right wall, overrides the boundary-conditions flag's value, must be one of the following: Outflow, Wall, Inflow, Connect, Passive; Only supported for Tsunami Scenario");
   args.addOption("boundary-condition-bottom", 'g', "Boundary-Condition for the bottom wall, overrides the boundary-conditions flag's value, must be one of the following: Outflow, Wall, Inflow, Connect, Passive; Only supported for Tsunami Scenario");
-  
+  args.addOption("chekpoint-path", 'p', "Path of the checkpoint-file the scenario should use to start, if this option is active, all others are ignored and the arguments are taken from the checkpoint file");
   
 
   Tools::Args::Result ret = args.parse(argc, argv);
@@ -59,6 +60,7 @@ int main(int argc, char** argv) {
   std::string   boundaryTypeTopString    = args.getArgument<std::string>("boundary-condition-top", "");
   std::string   boundaryTypeRightString    = args.getArgument<std::string>("boundary-condition-right", "");
   std::string   boundaryTypeBottomString    = args.getArgument<std::string>("boundary-condition-bottom", "");
+  std::string   checkPointPath    = args.getArgument<std::string>("chekpoint-path", "");
 
 
   auto boundaryType = BoundaryType::Outflow;
@@ -147,7 +149,6 @@ int main(int argc, char** argv) {
   }else{
     std::cout << "Warning: boundary type specified for the bottom boundary does not exist, using default type Outflow\n";
   }
-
 
   // Scenario
   Scenarios::TsunamiScenario scenario = Scenarios::TsunamiScenario{bathymetry, displacement, simulationEndTime, boundaryTypeLeft, boundaryTypeTop, boundaryTypeRight, boundaryTypeBottom};

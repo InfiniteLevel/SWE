@@ -30,6 +30,8 @@
 #pragma once
 
 #include "Writer.hpp"
+#include "BoundaryType.hpp"
+#include <string>
 
 namespace Writers {
 
@@ -77,6 +79,8 @@ namespace Writers {
      */
     void ncPutAttText(int varid, const char* name, const char* value);
 
+    std::string boundaryTypeToString(BoundaryType boundaryType);
+
   public:
     NetCDFWriter(
       const std::string&              fileName,
@@ -113,6 +117,32 @@ namespace Writers {
       const Tools::Float2D<RealType>& hv,
       double                          time
     ) override;
+
+    /**
+     * @brief Write variables needed for checkpointing into global attributes in the header of netcdf file, this function is only to be called once, as these variables don't change
+     * 
+     * @param left left boundary type
+     * @param top top boundary type
+     * @param right right boundary type
+     * @param bottom bottom boundary type
+     * @param totalCheckpoints total number of checkpoints supposed to be written
+     * @param simulationEndTime end time for simulation in seconds
+     */
+    void writeCheckpointVariablesStatic(BoundaryType left, BoundaryType top, BoundaryType right, BoundaryType bottom, int totalCheckpoints, double simulationEndTime);
+
+
+    /**
+     * @brief Write the number of current checkpoints contained in checkpoint file into global attributes in the header
+     * 
+     * @param currentCheckpoints number of current checkpoints
+     */
+    void writeCurrentCheckpoints(int currentCheckpoints);
+
+    /**
+     * @brief Force the writer to sync the file with the disk to prevent files being in temporal memory cache when a crash occurs, maybe call every few iterations
+     * 
+     */
+    void forceSync();
   };
 
 #endif
