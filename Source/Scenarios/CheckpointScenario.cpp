@@ -67,36 +67,12 @@ RealType Scenarios::CheckpointScenario::getBathymetry(RealType x, RealType y) co
   return b_[scaledX][scaledY];
 }
 
-RealType Scenarios::CheckpointScenario::getWaterMomentumX(RealType x, RealType y) const{
-  int scaledX     = int(round((x - boundaries_[0]) / dx_));
-  int scaledY     = int(round((y - boundaries_[2]) / dy_));
-
-  //rounding might create indices which are out of bounds
-  if (scaledX < 0)
-    scaledX = 0;
-  else if (scaledX > nx_ - 1)
-    scaledX = nx_ - 1;
-  if (scaledY < 0)
-    scaledY = 0;
-  else if (scaledY > ny_ - 1)
-    scaledY = ny_ - 1;
-  return hu_[scaledX][scaledY];
+Tools::Float2D<RealType> Scenarios::CheckpointScenario::getWaterMomentumX() const{
+  return hu_;
 }
 
-RealType Scenarios::CheckpointScenario::getWaterMomentumY(RealType x, RealType y) const{
-  int scaledX     = int(round((x - boundaries_[0]) / dx_));
-  int scaledY     = int(round((y - boundaries_[2]) / dy_));
-
-  //rounding might create indices which are out of bounds
-  if (scaledX < 0)
-    scaledX = 0;
-  else if (scaledX > nx_ - 1)
-    scaledX = nx_ - 1;
-  if (scaledY < 0)
-    scaledY = 0;
-  else if (scaledY > ny_ - 1)
-    scaledY = ny_ - 1;
-  return hv_[scaledX][scaledY];
+Tools::Float2D<RealType> Scenarios::CheckpointScenario::getWaterMomentumY() const{
+  return hv_;
 }
 
 

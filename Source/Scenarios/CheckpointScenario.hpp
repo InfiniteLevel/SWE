@@ -19,8 +19,8 @@ namespace Scenarios {
     
     RealType getWaterHeight(RealType x, RealType y) const override;
     RealType getBathymetry(RealType x, RealType y) const override;
-    RealType getWaterMomentumX(RealType x, RealType y) const;
-    RealType getWaterMomentumY(RealType x, RealType y) const;
+    Tools::Float2D<RealType> getWaterMomentumX() const;
+    Tools::Float2D<RealType> getWaterMomentumY() const;
 
     double getEndSimulationTime() const override;
 
