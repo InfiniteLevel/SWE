@@ -74,7 +74,7 @@ Make sure to use `make clean` before you use `make`. Sometimes there are build a
 
 Sometimes it is also helpful to delete the `build` folder and create a new one, following the steps from the compilation section above.
 
-**IF YOU ENCOUNTER A LINKER ERROR IN CONNECTION WITH NETCDF, IT MAY HELP TO CHANGE LINE 60 IN `CMake/FindNetCDF.cmake` TO `NetCDF_check_interface (CXX netcdf.h <netcdf>)`, WHERE YOU WOULD REPLACE ` <netcdf> ` WITH THE NAME OF YOUR NETCDF_CXX4 LIBRARY ON YOUR SYSTEM, E.G. `netcdf-cxx4` or `netcdf_c++4`.**
+**IF YOU ENCOUNTER A LINKER ERROR IN CONNECTION WITH NETCDF, IT MAY HELP TO CHANGE LINE 60 IN `CMake/FindNetCDF.cmake` TO `NetCDF_check_interface (CXX netcdf.h <netcdf>)`, WHERE YOU WOULD REPLACE ` <netcdf> ` WITH THE NAME OF YOUR NETCDF_CXX4 LIBRARY ON YOUR SYSTEM, E.G. `netcdf-cxx4` or `netcdf_c++4`. IF THAT DOESN'T WORK, IT MIGHT HELP TO CHANGE LINE 60 TO `NetCDF_check_interface (CXX netcdfcpp.h netcdf_c++)`**
 
 
 ### How can I see all the compiler flags the generated Makefile is using?

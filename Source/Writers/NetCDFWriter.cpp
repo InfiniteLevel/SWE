@@ -28,7 +28,7 @@
  */
 
 #include "NetCDFWriter.hpp"
-
+#define ENABLE_NETCDF
 #ifdef ENABLE_NETCDF
 
 #include <cassert>
@@ -52,6 +52,24 @@
 void Writers::NetCDFWriter::ncPutAttText(int varid, const char* name, const char* value) {
   nc_put_att_text(dataFile_, varid, name, strlen(value), value);
 }
+
+std::string Writers::NetCDFWriter::boundaryTypeToString(BoundaryType boundaryType){
+      if(boundaryType == BoundaryType::Outflow){
+        return "Outflow";
+      }
+      if(boundaryType == BoundaryType::Wall){
+        return "Wall";
+      }
+      if(boundaryType == BoundaryType::Inflow){
+        return "Inflow";
+      }
+      if(boundaryType == BoundaryType::Connect){
+        return "Connect";
+      }
+      if(boundaryType == BoundaryType::Passive){
+        return "Passive";
+      }
+    }
 
 Writers::NetCDFWriter::NetCDFWriter(
   const std::string&              baseName,
@@ -145,6 +163,78 @@ Writers::NetCDFWriter::NetCDFWriter(
   }
 }
 
+Writers::NetCDFWriter::NetCDFWriter(
+  const std::string&              filename,
+  const Tools::Float2D<RealType>& bathymetry,
+  int                             timestep,
+  const BoundarySize&             boundarySize,
+  int                             nX,
+  int                             nY,
+  RealType                        dX,
+  RealType                        dY,
+  RealType                        originX,
+  RealType                        originY,
+  unsigned int                    flush
+):Writer(filename, bathymetry, boundarySize, nX, nY),
+  flush_(flush)
+{
+  timeStep_ = timestep;
+  int status = -1;
+  // Create a netCDF-file, an existing file will be replaced
+  status = nc_open(fileName_.c_str(), NC_WRITE, &dataFile_);
+
+  // Check if the netCDF-file creation constructor succeeded.
+  if (status != NC_NOERR) {
+    assert(false);
+    return;
+  }
+
+#ifndef NDEBUG
+  std::cout << "   *** Writers::NetCDFWriter::NetCDFWriter" << std::endl;
+  std::cout << "     opened: " << fileName_ << std::endl;
+  std::cout << "     dimensions(nx, ny): " << nX << ", " << nY << std::endl;
+  std::cout << "     cell width(dx, dy): " << dX << ", " << dY << std::endl;
+  std::cout << "     origin(x, y): " << originX << ", " << originY << std::endl;
+#endif
+
+  // Dimensions
+  int l_timeDim, l_xDim, l_yDim;
+  
+  nc_inq_dimid(dataFile_,"time",&l_timeDim);
+  nc_inq_dimid(dataFile_,"x",&l_xDim);
+  nc_inq_dimid(dataFile_,"y",&l_yDim);
+
+  // Variables (TODO: add rest of CF-1.5)
+  int l_xVar, l_yVar;
+
+  nc_inq_varid(dataFile_, "time", &timeVar_);
+  nc_inq_varid(dataFile_, "x", &l_xVar);
+  nc_inq_varid(dataFile_, "y", &l_yVar);
+
+  // Variables, fastest changing index is on the right (C syntax), will be mirrored by the library
+  int dims[] = {l_timeDim, l_yDim, l_xDim};
+
+  nc_inq_varid(dataFile_,"h", &hVar_);
+  nc_inq_varid(dataFile_,"hu", &huVar_);
+  nc_inq_varid(dataFile_,"hv", &hvVar_);
+  nc_inq_varid(dataFile_,"b", &bVar_);
+
+  // Setup grid size
+  /*float gridPosition = originX + (float).5 * dX;
+  for (size_t i = 0; i < nX; i++) {
+    nc_put_var1_float(dataFile_, l_xVar, &i, &gridPosition);
+
+    gridPosition += dX;
+  }
+
+  gridPosition = originY + (float).5 * dY;
+  for (size_t j = 0; j < nY; j++) {
+    nc_put_var1_float(dataFile_, l_yVar, &j, &gridPosition);
+
+    gridPosition += dY;
+  }*/
+}
+
 Writers::NetCDFWriter::~NetCDFWriter() { nc_close(dataFile_); }
 
 void Writers::NetCDFWriter::writeVarTimeDependent(const Tools::Float2D<RealType>& matrix, int ncVariable) {
@@ -190,7 +280,7 @@ void Writers::NetCDFWriter::writeTimeStep(
     // Write bathymetry
     writeVarTimeIndependent(bathymetry_, bVar_);
   }
-
+  std::cout << "Timestep: " << timeStep_ << std::endl;
   // Write time
   std::size_t timeStep = timeStep_;
   nc_put_var1_double(dataFile_, timeVar_, &timeStep, &time);
@@ -210,6 +300,25 @@ void Writers::NetCDFWriter::writeTimeStep(
   if (flush_ > 0 && timeStep_ % flush_ == 0) {
     nc_sync(dataFile_);
   }
+}
+void Writers::NetCDFWriter::writeCheckpointVariablesStatic(BoundaryType left, BoundaryType top, BoundaryType right, BoundaryType bottom, int totalCheckpoints, double simulationEndTime){
+  ncPutAttText(NC_GLOBAL, "left-boundary", boundaryTypeToString(left).c_str());
+  ncPutAttText(NC_GLOBAL, "top-boundary", boundaryTypeToString(top).c_str());
+  ncPutAttText(NC_GLOBAL, "right-boundary", boundaryTypeToString(right).c_str());
+  ncPutAttText(NC_GLOBAL, "bottom-boundary", boundaryTypeToString(bottom).c_str());
+  std::string totalCheckpointsString = std::to_string(totalCheckpoints);
+  std::string simulationEndTimeString = std::to_string(simulationEndTime);
+  ncPutAttText(NC_GLOBAL, "total-checkpoints", totalCheckpointsString.c_str());
+  ncPutAttText(NC_GLOBAL, "simulation-endtime", simulationEndTimeString.c_str());
+}
+
+/*void Writers::NetCDFWriter::writeCurrentCheckpoints(int currentCheckpoints){
+  std::string currentCheckpointsString = std::to_string(currentCheckpoints);
+  ncPutAttText(NC_GLOBAL, "current-checkpoints", currentCheckpointsString.c_str());
+}*/
+
+void Writers::NetCDFWriter::forceSync(){
+  nc_sync(dataFile_);
 }
 
 #endif

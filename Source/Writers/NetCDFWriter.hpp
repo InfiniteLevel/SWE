@@ -30,9 +30,11 @@
 #pragma once
 
 #include "Writer.hpp"
+#include "BoundaryType.hpp"
+#include <string>
 
 namespace Writers {
-
+#define ENABLE_NETCDF
 #ifdef ENABLE_NETCDF
 
   class NetCDFWriter: public Writer {
@@ -77,6 +79,8 @@ namespace Writers {
      */
     void ncPutAttText(int varid, const char* name, const char* value);
 
+    std::string boundaryTypeToString(BoundaryType boundaryType);
+
   public:
     NetCDFWriter(
       const std::string&              fileName,
@@ -90,6 +94,31 @@ namespace Writers {
       RealType                        originY = 0.,
       unsigned int                    flush   = 0
     );
+    /**
+     * Constructor for creating a writer that appends to an existing NetCDF file, so for use in checkpointing
+     * @param filename The filename that should be opened, so the checkpoint filename
+     * @param boundarySize Tame as regular constructor, size of the boundaries as BoundarySize data type
+     * @param nX Number of cells in x direction
+     * @param nY Number of cells in y direction
+     * @param dX Size of cells in x direction
+     * @param dY Size of cells in y direction
+     * @param originX Base x coordinate
+     * @param originY Base y coordinate
+     * @param flush flush number to sync every flush iterations, won't forcefully sync on flush = 0
+     */
+    NetCDFWriter(
+      const std::string&              filename,
+      const Tools::Float2D<RealType>& bathymetry,
+      int                             timestep,
+      const BoundarySize&             boundarySize,
+      int                             nX,
+      int                             nY,
+      RealType                        dX,
+      RealType                        dY,
+      RealType                        originX = 0.,
+      RealType                        originY = 0.,
+      unsigned int                    flush   = 0
+      );
 
     ~NetCDFWriter() override;
 
@@ -113,6 +142,32 @@ namespace Writers {
       const Tools::Float2D<RealType>& hv,
       double                          time
     ) override;
+
+    /**
+     * @brief Write variables needed for checkpointing into global attributes in the header of netcdf file, this function is only to be called once, as these variables don't change
+     * 
+     * @param left left boundary type
+     * @param top top boundary type
+     * @param right right boundary type
+     * @param bottom bottom boundary type
+     * @param totalCheckpoints total number of checkpoints supposed to be written
+     * @param simulationEndTime end time for simulation in seconds
+     */
+    void writeCheckpointVariablesStatic(BoundaryType left, BoundaryType top, BoundaryType right, BoundaryType bottom, int totalCheckpoints, double simulationEndTime);
+
+
+    /**
+     * @brief Write the number of current checkpoints contained in checkpoint file into global attributes in the header
+     * 
+     * @param currentCheckpoints number of current checkpoints
+     */
+    //void writeCurrentCheckpoints(int currentCheckpoints);
+
+    /**
+     * @brief Force the writer to sync the file with the disk to prevent files being in temporal memory cache when a crash occurs, maybe call every few iterations
+     * 
+     */
+    void forceSync();
   };
 
 #endif

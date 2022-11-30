@@ -4,6 +4,8 @@
 
 #include "Solvers/FWaveSolver1D.hpp"
 #include "Tools/Float2D.hpp"
+#include "Scenarios/CheckpointScenario.hpp"
+#include "Scenarios/Scenario.hpp"
 
 namespace Blocks {
     class DimensionalSplitting: public Block{
@@ -99,5 +101,7 @@ namespace Blocks {
              * @param row Row
              */
             void setBathymetryColumn(const RealType* b, int col);
-  };
+
+            void initialiseScenarioFromCheckpoint(RealType offsetX, RealType offsetY, Scenarios::CheckpointScenario& scenario, const bool useMultipleBlocks);
+    };
 } // namespace Blocks
