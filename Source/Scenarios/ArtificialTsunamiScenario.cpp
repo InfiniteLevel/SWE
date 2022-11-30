@@ -37,12 +37,12 @@ BoundaryType Scenarios::ArtificialTsunamiScenario::getBoundaryType([[maybe_unuse
 
 RealType Scenarios::ArtificialTsunamiScenario::getBoundaryPos(BoundaryEdge edge) const {
   if (edge == BoundaryEdge::Left) {
-    return RealType(-10000);
+    return RealType(-5000);
   } else if (edge == BoundaryEdge::Right) {
-    return RealType(10000);
+    return RealType(5000);
   } else if (edge == BoundaryEdge::Bottom) {
-    return RealType(-10000);
+    return RealType(-5000);
   } else {
-    return RealType(10000);
+    return RealType(5000);
   }
 }
