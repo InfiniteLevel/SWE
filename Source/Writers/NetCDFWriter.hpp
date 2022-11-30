@@ -94,6 +94,30 @@ namespace Writers {
       RealType                        originY = 0.,
       unsigned int                    flush   = 0
     );
+    /**
+     * Constructor for creating a writer that appends to an existing NetCDF file, so for use in checkpointing
+     * @param filename The filename that should be opened, so the checkpoint filename
+     * @param boundarySize Tame as regular constructor, size of the boundaries as BoundarySize data type
+     * @param nX Number of cells in x direction
+     * @param nY Number of cells in y direction
+     * @param dX Size of cells in x direction
+     * @param dY Size of cells in y direction
+     * @param originX Base x coordinate
+     * @param originY Base y coordinate
+     * @param flush flush number to sync every flush iterations, won't forcefully sync on flush = 0
+     */
+    NetCDFWriter(
+      const std::string&              filename,
+      const BoundarySize&             boundarySize,
+      int                             nX,
+      int                             nY,
+      RealType                        dX,
+      RealType                        dY,
+      RealType                        originX = 0.,
+      RealType                        originY = 0.,
+      unsigned int                    flush   = 0,
+      int                             timestep= 0
+      );
 
     ~NetCDFWriter() override;
 

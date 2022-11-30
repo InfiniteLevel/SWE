@@ -163,6 +163,81 @@ Writers::NetCDFWriter::NetCDFWriter(
   }
 }
 
+Writers::NetCDFWriter::NetCDFWriter(
+  const std::string&              filename,
+  const BoundarySize&             boundarySize,
+  int                             nX,
+  int                             nY,
+  RealType                        dX,
+  RealType                        dY,
+  RealType                        originX,
+  RealType                        originY,
+  unsigned int                    flush,
+  int                             timestep
+):Writer(filename, Tools::Float2D<RealType>(0,0), boundarySize, nX, nY),
+  flush_(flush)
+{
+  timeStep_ = timestep;
+  int status = -1;
+  std::cout << "Trying to open " << fileName_ << std::endl;
+  // Create a netCDF-file, an existing file will be replaced
+  status = nc_open(fileName_.c_str(), NC_WRITE, &dataFile_);
+
+  // Check if the netCDF-file creation constructor succeeded.
+  if (status != NC_NOERR) {
+    assert(false);
+    return;
+  }
+
+#ifndef NDEBUG
+  std::cout << "   *** Writers::NetCDFWriter::NetCDFWriter" << std::endl;
+  std::cout << "     opened: " << fileName_ << std::endl;
+  std::cout << "     dimensions(nx, ny): " << nX << ", " << nY << std::endl;
+  std::cout << "     cell width(dx, dy): " << dX << ", " << dY << std::endl;
+  std::cout << "     origin(x, y): " << originX << ", " << originY << std::endl;
+#endif
+
+  // Dimensions
+  /*int l_timeDim, l_xDim, l_yDim;
+  nc_def_dim(dataFile_, "time", NC_UNLIMITED, &l_timeDim);
+  nc_def_dim(dataFile_, "x", nX, &l_xDim);
+  nc_def_dim(dataFile_, "y", nY, &l_yDim);
+
+  // Variables (TODO: add rest of CF-1.5)
+  int l_xVar, l_yVar;
+
+  nc_def_var(dataFile_, "time", NC_FLOAT, 1, &l_timeDim, &timeVar_);
+  ncPutAttText(timeVar_, "long_name", "Time");
+  ncPutAttText(
+    timeVar_, "units", "seconds since simulation start"
+  ); // The word "since" is important for the ParaView reader
+
+  nc_def_var(dataFile_, "x", NC_FLOAT, 1, &l_xDim, &l_xVar);
+  nc_def_var(dataFile_, "y", NC_FLOAT, 1, &l_yDim, &l_yVar);
+
+  // Variables, fastest changing index is on the right (C syntax), will be mirrored by the library
+  int dims[] = {l_timeDim, l_yDim, l_xDim};
+  nc_def_var(dataFile_, "h", NC_FLOAT, 3, dims, &hVar_);
+  nc_def_var(dataFile_, "hu", NC_FLOAT, 3, dims, &huVar_);
+  nc_def_var(dataFile_, "hv", NC_FLOAT, 3, dims, &hvVar_);
+  nc_def_var(dataFile_, "b", NC_FLOAT, 2, &dims[1], &bVar_);
+
+  // Setup grid size
+  float gridPosition = originX + (float).5 * dX;
+  for (size_t i = 0; i < nX; i++) {
+    nc_put_var1_float(dataFile_, l_xVar, &i, &gridPosition);
+
+    gridPosition += dX;
+  }
+
+  gridPosition = originY + (float).5 * dY;
+  for (size_t j = 0; j < nY; j++) {
+    nc_put_var1_float(dataFile_, l_yVar, &j, &gridPosition);
+
+    gridPosition += dY;
+  }*/
+}
+
 Writers::NetCDFWriter::~NetCDFWriter() { nc_close(dataFile_); }
 
 void Writers::NetCDFWriter::writeVarTimeDependent(const Tools::Float2D<RealType>& matrix, int ncVariable) {
@@ -231,9 +306,9 @@ void Writers::NetCDFWriter::writeTimeStep(
 }
 void Writers::NetCDFWriter::writeCheckpointVariablesStatic(BoundaryType left, BoundaryType top, BoundaryType right, BoundaryType bottom, int totalCheckpoints, double simulationEndTime){
   ncPutAttText(NC_GLOBAL, "left-boundary", boundaryTypeToString(left).c_str());
-  ncPutAttText(NC_GLOBAL, "top-boundary", boundaryTypeToString(left).c_str());
-  ncPutAttText(NC_GLOBAL, "right-boundary", boundaryTypeToString(left).c_str());
-  ncPutAttText(NC_GLOBAL, "bottom-boundary", boundaryTypeToString(left).c_str());
+  ncPutAttText(NC_GLOBAL, "top-boundary", boundaryTypeToString(top).c_str());
+  ncPutAttText(NC_GLOBAL, "right-boundary", boundaryTypeToString(right).c_str());
+  ncPutAttText(NC_GLOBAL, "bottom-boundary", boundaryTypeToString(bottom).c_str());
   std::string totalCheckpointsString = std::to_string(totalCheckpoints);
   std::string simulationEndTimeString = std::to_string(simulationEndTime);
   ncPutAttText(NC_GLOBAL, "total-checkpoints", totalCheckpointsString.c_str());

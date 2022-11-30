@@ -260,8 +260,7 @@ int main(int argc, char** argv) {
     Writers::BoundarySize boundarySize = {{1, 1, 1, 1}};
 
     //Switch this one out for a writer that appends to existing netcdf file
-    auto writer= Writers::NetCDFWriter(baseName, 
-      splitBlock.getBathymetry(), 
+    auto writer= Writers::NetCDFWriter(checkPointPath,
       boundarySize,
       scenario.getNumberOfCellsX(),
       scenario.getNumberOfCellsY(),
@@ -269,7 +268,7 @@ int main(int argc, char** argv) {
       cellSizeY,
       originX,
       originY,
-      0);
+      0,scenario.getCurrentTimestep());
 
     Tools::Logger::logger.printStartMessage();
     //writer.writeTimeStep(splitBlock.getWaterHeight(), splitBlock.getDischargeHu(), splitBlock.getDischargeHv(), 0.0);
