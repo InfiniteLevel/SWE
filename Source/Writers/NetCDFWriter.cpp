@@ -28,7 +28,7 @@
  */
 
 #include "NetCDFWriter.hpp"
-
+#define ENABLE_NETCDF
 #ifdef ENABLE_NETCDF
 
 #include <cassert>
@@ -165,6 +165,8 @@ Writers::NetCDFWriter::NetCDFWriter(
 
 Writers::NetCDFWriter::NetCDFWriter(
   const std::string&              filename,
+  const Tools::Float2D<RealType>& bathymetry,
+  int                             timestep,
   const BoundarySize&             boundarySize,
   int                             nX,
   int                             nY,
@@ -172,14 +174,12 @@ Writers::NetCDFWriter::NetCDFWriter(
   RealType                        dY,
   RealType                        originX,
   RealType                        originY,
-  unsigned int                    flush,
-  int                             timestep
-):Writer(filename, Tools::Float2D<RealType>(0,0), boundarySize, nX, nY),
+  unsigned int                    flush
+):Writer(filename, bathymetry, boundarySize, nX, nY),
   flush_(flush)
 {
   timeStep_ = timestep;
   int status = -1;
-  std::cout << "Trying to open " << fileName_ << std::endl;
   // Create a netCDF-file, an existing file will be replaced
   status = nc_open(fileName_.c_str(), NC_WRITE, &dataFile_);
 
@@ -198,32 +198,29 @@ Writers::NetCDFWriter::NetCDFWriter(
 #endif
 
   // Dimensions
-  /*int l_timeDim, l_xDim, l_yDim;
-  nc_def_dim(dataFile_, "time", NC_UNLIMITED, &l_timeDim);
-  nc_def_dim(dataFile_, "x", nX, &l_xDim);
-  nc_def_dim(dataFile_, "y", nY, &l_yDim);
+  int l_timeDim, l_xDim, l_yDim;
+  
+  nc_inq_dimid(dataFile_,"time",&l_timeDim);
+  nc_inq_dimid(dataFile_,"x",&l_xDim);
+  nc_inq_dimid(dataFile_,"y",&l_yDim);
 
   // Variables (TODO: add rest of CF-1.5)
   int l_xVar, l_yVar;
 
-  nc_def_var(dataFile_, "time", NC_FLOAT, 1, &l_timeDim, &timeVar_);
-  ncPutAttText(timeVar_, "long_name", "Time");
-  ncPutAttText(
-    timeVar_, "units", "seconds since simulation start"
-  ); // The word "since" is important for the ParaView reader
-
-  nc_def_var(dataFile_, "x", NC_FLOAT, 1, &l_xDim, &l_xVar);
-  nc_def_var(dataFile_, "y", NC_FLOAT, 1, &l_yDim, &l_yVar);
+  nc_inq_varid(dataFile_, "time", &timeVar_);
+  nc_inq_varid(dataFile_, "x", &l_xVar);
+  nc_inq_varid(dataFile_, "y", &l_yVar);
 
   // Variables, fastest changing index is on the right (C syntax), will be mirrored by the library
   int dims[] = {l_timeDim, l_yDim, l_xDim};
-  nc_def_var(dataFile_, "h", NC_FLOAT, 3, dims, &hVar_);
-  nc_def_var(dataFile_, "hu", NC_FLOAT, 3, dims, &huVar_);
-  nc_def_var(dataFile_, "hv", NC_FLOAT, 3, dims, &hvVar_);
-  nc_def_var(dataFile_, "b", NC_FLOAT, 2, &dims[1], &bVar_);
+
+  nc_inq_varid(dataFile_,"h", &hVar_);
+  nc_inq_varid(dataFile_,"hu", &huVar_);
+  nc_inq_varid(dataFile_,"hv", &hvVar_);
+  nc_inq_varid(dataFile_,"b", &bVar_);
 
   // Setup grid size
-  float gridPosition = originX + (float).5 * dX;
+  /*float gridPosition = originX + (float).5 * dX;
   for (size_t i = 0; i < nX; i++) {
     nc_put_var1_float(dataFile_, l_xVar, &i, &gridPosition);
 
@@ -283,7 +280,7 @@ void Writers::NetCDFWriter::writeTimeStep(
     // Write bathymetry
     writeVarTimeIndependent(bathymetry_, bVar_);
   }
-
+  std::cout << "Timestep: " << timeStep_ << std::endl;
   // Write time
   std::size_t timeStep = timeStep_;
   nc_put_var1_double(dataFile_, timeVar_, &timeStep, &time);

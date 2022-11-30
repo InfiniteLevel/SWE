@@ -261,6 +261,7 @@ int main(int argc, char** argv) {
 
     //Switch this one out for a writer that appends to existing netcdf file
     auto writer= Writers::NetCDFWriter(checkPointPath,
+                                        splitBlock.getBathymetry(),scenario.getCurrentTimestep(),
       boundarySize,
       scenario.getNumberOfCellsX(),
       scenario.getNumberOfCellsY(),
@@ -268,7 +269,7 @@ int main(int argc, char** argv) {
       cellSizeY,
       originX,
       originY,
-      0,scenario.getCurrentTimestep());
+      0);
 
     Tools::Logger::logger.printStartMessage();
     //writer.writeTimeStep(splitBlock.getWaterHeight(), splitBlock.getDischargeHu(), splitBlock.getDischargeHv(), 0.0);
@@ -278,6 +279,7 @@ int main(int argc, char** argv) {
     int cp{scenario.getCurrentTimestep()}; //maybe -1
     numberOfCheckPoints = scenario.getTotalCheckpoints();
     for (; cp <= numberOfCheckPoints; cp++) {
+      std::cout << "cp: " << cp << ", checkPoints[cp]: " << checkPoints[cp] << std::endl;
       while (simulationTime < checkPoints[cp]) {
         splitBlock.setGhostLayer();
         splitBlock.computeNumericalFluxes();

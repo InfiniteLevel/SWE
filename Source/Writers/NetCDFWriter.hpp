@@ -34,7 +34,7 @@
 #include <string>
 
 namespace Writers {
-
+#define ENABLE_NETCDF
 #ifdef ENABLE_NETCDF
 
   class NetCDFWriter: public Writer {
@@ -108,6 +108,8 @@ namespace Writers {
      */
     NetCDFWriter(
       const std::string&              filename,
+      const Tools::Float2D<RealType>& bathymetry,
+      int                             timestep,
       const BoundarySize&             boundarySize,
       int                             nX,
       int                             nY,
@@ -115,8 +117,7 @@ namespace Writers {
       RealType                        dY,
       RealType                        originX = 0.,
       RealType                        originY = 0.,
-      unsigned int                    flush   = 0,
-      int                             timestep= 0
+      unsigned int                    flush   = 0
       );
 
     ~NetCDFWriter() override;
