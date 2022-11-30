@@ -36,8 +36,8 @@ Scenarios::CheckpointScenario::CheckpointScenario(std::string &filename):
 
 
 RealType Scenarios::CheckpointScenario::getWaterHeight(RealType x, RealType y) const {
-  int scaledX     = int(round((x - boundaries_[0]) / dx_));
-  int scaledY     = int(round((y - boundaries_[2]) / dy_));
+  int scaledX     = int(round((x - boundaries_[0]) / dx_)) -1;
+  int scaledY     = int(round((y - boundaries_[2]) / dy_)) -1;
 
   //rounding might create indices which are out of bounds
   if (scaledX < 0)
@@ -52,8 +52,8 @@ RealType Scenarios::CheckpointScenario::getWaterHeight(RealType x, RealType y) c
 }
 
 RealType Scenarios::CheckpointScenario::getBathymetry(RealType x, RealType y) const {
-  int scaledX     = int(round((x - boundaries_[0]) / dx_));
-  int scaledY     = int(round((y - boundaries_[2]) / dy_));
+  int scaledX     = int(round((x - boundaries_[0]) / dx_)) -1;
+  int scaledY     = int(round((y - boundaries_[2]) / dy_)) -1;
 
   //rounding might create indices which are out of bounds
   if (scaledX < 0)
@@ -68,8 +68,8 @@ RealType Scenarios::CheckpointScenario::getBathymetry(RealType x, RealType y) co
 }
 
 RealType Scenarios::CheckpointScenario::getHu(RealType x, RealType y) const{
-  int scaledX     = int(round((x - boundaries_[0]) / dx_));
-  int scaledY     = int(round((y - boundaries_[2]) / dy_));
+  int scaledX     = int(round((x - boundaries_[0]) / dx_)) -1;
+  int scaledY     = int(round((y - boundaries_[2]) / dy_)) -1;
 
   //rounding might create indices which are out of bounds
   if (scaledX < 0)
@@ -84,8 +84,8 @@ RealType Scenarios::CheckpointScenario::getHu(RealType x, RealType y) const{
 }
 
 RealType Scenarios::CheckpointScenario::getHv(RealType x, RealType y) const{
-  int scaledX     = int(round((x - boundaries_[0]) / dx_));
-  int scaledY     = int(round((y - boundaries_[2]) / dy_));
+  int scaledX     = int(round((x - boundaries_[0]) / dx_)) -1;
+  int scaledY     = int(round((y - boundaries_[2]) / dy_)) -1;
 
   //rounding might create indices which are out of bounds
   if (scaledX < 0)
