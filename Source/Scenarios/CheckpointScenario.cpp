@@ -7,37 +7,37 @@ using namespace netCDF;
 Scenarios::CheckpointScenario::CheckpointScenario(std::string &filename):
     Scenario(),
     filename_(filename),
-    simulationEndTime_(calculateSimulationEndTime()),
-    totalCheckpoints_(calculateTotalCheckpoints()),
+    simulationEndTime_(fetchSimulationEndTime()),
+    nx_(getAttributeSize(filename, "x")),
     //currentCheckpoints_(calculateCurrentCheckpoints()), //not necessary, costs performance?
-    boundaryTypeLeft_(getLeftBoundary()),
-    boundaryTypeTop_(getTopBoundary()),
-    boundaryTypeRight_(getRightBoundary()),
-    boundaryTypeBottom_(getBottomBoundary()),
-    currentTime_(getLastValue(filename_, "time")),
-    nx_(calculateNX()),
-    ny_(calculateNY()),
-    dx_((boundaries_[1] - boundaries_[0]) / (nx_-1)),
-    dy_((boundaries_[3] - boundaries_[2]) / (ny_-1)),
-    //maybe won't give an appropriate result, as time may be specified as unlimited, solution: add global attribute current number of timesteps, might be the same as currentCheckpoints
+    ny_(getAttributeSize(filename, "y")),
     nTime_(getAttributeSize(filename_, "time")),
+    totalCheckpoints_(fetchTotalCheckpoints()),
+    currentTime_(getLastValue(filename_, "time")),
     b_(nx_, ny_),
+    //maybe won't give an appropriate result, as time may be specified as unlimited, solution: add global attribute current number of timesteps, might be the same as currentCheckpoints
     h_(nx_, ny_),
     hu_(nx_, ny_),
     hv_(nx_, ny_),
     boundaries_{
-    getFirstValue(filename_, "x"),
-    getLastValue(filename_, "x"),
-    getFirstValue(filename_, "y"),
-    getLastValue(filename_, "y")}
+    getLowerBound(filename_, "x"),
+    getUpperBound(filename_, "x"),
+    getLowerBound(filename_, "y"),
+    getUpperBound(filename_, "y")},
+    dx_(calculateDelta(filename_, "x")),
+    dy_(calculateDelta(filename_, "y")),
+    boundaryTypeLeft_(getBoundaryType("left-boundary")),
+    boundaryTypeTop_(getBoundaryType("top-boundary")),
+    boundaryTypeRight_(getBoundaryType("right-boundary")),
+    boundaryTypeBottom_(getBoundaryType("bottom-boundary"))
     {
-        readFile();
+  initializeValuesFromFile();
     }
 
 
 RealType Scenarios::CheckpointScenario::getWaterHeight(RealType x, RealType y) const {
-  int scaledX     = int(round((x - boundaries_[0]) / dx_)) -1;
-  int scaledY     = int(round((y - boundaries_[2]) / dy_)) -1;
+  int scaledX     = int(round(((x - boundaries_[0]) / dx_) - 0.5));
+  int scaledY     = int(round(((y - boundaries_[2]) / dy_) - 0.5));
 
   //rounding might create indices which are out of bounds
   if (scaledX < 0)
@@ -52,8 +52,8 @@ RealType Scenarios::CheckpointScenario::getWaterHeight(RealType x, RealType y) c
 }
 
 RealType Scenarios::CheckpointScenario::getBathymetry(RealType x, RealType y) const {
-  int scaledX     = int(round((x - boundaries_[0]) / dx_)) -1;
-  int scaledY     = int(round((y - boundaries_[2]) / dy_)) -1;
+  int scaledX     = int(round(((x - boundaries_[0]) / dx_) - 0.5));
+  int scaledY     = int(round(((y - boundaries_[2]) / dy_) - 0.5));
 
   //rounding might create indices which are out of bounds
   if (scaledX < 0)
@@ -68,8 +68,8 @@ RealType Scenarios::CheckpointScenario::getBathymetry(RealType x, RealType y) co
 }
 
 RealType Scenarios::CheckpointScenario::getHu(RealType x, RealType y) const{
-  int scaledX     = int(round((x - boundaries_[0]) / dx_)) -1;
-  int scaledY     = int(round((y - boundaries_[2]) / dy_)) -1;
+  int scaledX     = int(round(((x - boundaries_[0]) / dx_) - 0.5));
+  int scaledY     = int(round(((y - boundaries_[2]) / dy_) - 0.5));
 
   //rounding might create indices which are out of bounds
   if (scaledX < 0)
@@ -84,8 +84,8 @@ RealType Scenarios::CheckpointScenario::getHu(RealType x, RealType y) const{
 }
 
 RealType Scenarios::CheckpointScenario::getHv(RealType x, RealType y) const{
-  int scaledX     = int(round((x - boundaries_[0]) / dx_)) -1;
-  int scaledY     = int(round((y - boundaries_[2]) / dy_)) -1;
+  int scaledX     = int(round(((x - boundaries_[0]) / dx_) - 0.5));
+  int scaledY     = int(round(((y - boundaries_[2]) / dy_) - 0.5));
 
   //rounding might create indices which are out of bounds
   if (scaledX < 0)
@@ -98,15 +98,6 @@ RealType Scenarios::CheckpointScenario::getHv(RealType x, RealType y) const{
     scaledY = ny_ - 1;
   return hv_[scaledX][scaledY];
 }
-
-Tools::Float2D<RealType> Scenarios::CheckpointScenario::getWaterMomentumX() const{
-  return hu_;
-}
-
-Tools::Float2D<RealType> Scenarios::CheckpointScenario::getWaterMomentumY() const{
-  return hv_;
-}
-
 
 double Scenarios::CheckpointScenario::getEndSimulationTime() const { return simulationEndTime_; }
 
@@ -135,7 +126,7 @@ RealType Scenarios::CheckpointScenario::getBoundaryPos(BoundaryEdge edge) const 
 }
 
 
-void Scenarios::CheckpointScenario::readFile() {
+void Scenarios::CheckpointScenario::initializeValuesFromFile() {
   NcFile bathymetryFile(filename_, NcFile::read);
   NcVar h = bathymetryFile.getVar("h");
   NcVar hu = bathymetryFile.getVar("hu");
@@ -191,12 +182,12 @@ int Scenarios::CheckpointScenario::getAttributeSize(const std::string& filename,
   return int(attr.getDim(0).getSize());
 }
 
-RealType Scenarios::CheckpointScenario::getFirstValue(const std::string& filename, const std::string& attribute) {
+RealType Scenarios::CheckpointScenario::getLowerBound(const std::string& filename, const std::string& attribute) {
     NcFile file(filename, NcFile::read);
     NcVar attr = file.getVar(attribute);
     RealType res;
     attr.getVar(std::vector<size_t>{0}, &res);
-    return res;
+    return res - 0.5 * calculateDelta(filename, attribute);
 }
 
 RealType Scenarios::CheckpointScenario::getLastValue(const std::string& filename, const std::string& attribute) {
@@ -208,16 +199,22 @@ RealType Scenarios::CheckpointScenario::getLastValue(const std::string& filename
     return res;
 }
 
-int Scenarios::CheckpointScenario::calculateNX(){
-    NcFile file(filename_, NcFile::read);
-    auto dim = file.getDim("x");
-    return dim.getSize();
+RealType Scenarios::CheckpointScenario::getUpperBound(const std::string& filename, const std::string& attribute) {
+  NcFile file(filename, NcFile::read);
+  NcVar attr = file.getVar(attribute);
+  size_t maxIndex = attr.getDim(0).getSize() - 1;
+  RealType res;
+  attr.getVar(std::vector<size_t>{maxIndex}, &res);
+  return res + calculateDelta(filename, attribute) * 0.5;
 }
 
-int Scenarios::CheckpointScenario::calculateNY(){
-    NcFile file(filename_, NcFile::read);
-    auto dim = file.getDim("y");
-    return dim.getSize();
+RealType Scenarios::CheckpointScenario::calculateDelta(std::string filename, std::string attributeName) {
+  NcFile file(filename, NcFile::read);
+  NcVar attr = file.getVar(attributeName);
+  RealType val_1, val_2;
+  attr.getVar(std::vector<size_t>{0}, &val_1);
+  attr.getVar(std::vector<size_t>{1}, &val_2);
+  return val_2 - val_1;
 }
 
 
@@ -242,7 +239,7 @@ BoundaryType Scenarios::CheckpointScenario::stringToBoundaryType(std::string& st
   return res;
 }
 
-double Scenarios::CheckpointScenario::calculateSimulationEndTime(){
+double Scenarios::CheckpointScenario::fetchSimulationEndTime(){
     NcFile file(filename_, NcFile::read);
     auto att = file.getAtt("simulation-endtime");
     std::string res;
@@ -250,7 +247,7 @@ double Scenarios::CheckpointScenario::calculateSimulationEndTime(){
     return std::stod(res);
 }
 
-int Scenarios::CheckpointScenario::calculateTotalCheckpoints(){
+int Scenarios::CheckpointScenario::fetchTotalCheckpoints(){
     NcFile file(filename_, NcFile::read);
     auto att = file.getAtt("total-checkpoints");
     std::string res;
@@ -266,41 +263,14 @@ int Scenarios::CheckpointScenario::calculateTotalCheckpoints(){
     return std::stoi(res);
 }*/
 
-BoundaryType Scenarios::CheckpointScenario::getLeftBoundary(){
+BoundaryType Scenarios::CheckpointScenario::getBoundaryType(std::string boundary){
     NcFile file(filename_, NcFile::read);
-    auto att = file.getAtt("left-boundary");
+    auto att = file.getAtt(boundary);
     std::string res;
     att.getValues(res);
     return stringToBoundaryType(res);
 }
 
-BoundaryType Scenarios::CheckpointScenario::getTopBoundary(){
-    NcFile file(filename_, NcFile::read);
-    auto att = file.getAtt("top-boundary");
-    std::string res;
-    att.getValues(res);
-    return stringToBoundaryType(res);
-}
-
-BoundaryType Scenarios::CheckpointScenario::getRightBoundary(){
-    NcFile file(filename_, NcFile::read);
-    auto att = file.getAtt("right-boundary");
-    std::string res;
-    att.getValues(res);
-    return stringToBoundaryType(res);
-}
-
-BoundaryType Scenarios::CheckpointScenario::getBottomBoundary(){
-    NcFile file(filename_, NcFile::read);
-    auto att = file.getAtt("bottom-boundary");
-    std::string res;
-    att.getValues(res);
-    return stringToBoundaryType(res);
-}
-
-double Scenarios::CheckpointScenario::getSimulationEndTime(){
-    return simulationEndTime_;
-}
 
 int Scenarios::CheckpointScenario::getTotalCheckpoints(){
     return totalCheckpoints_;

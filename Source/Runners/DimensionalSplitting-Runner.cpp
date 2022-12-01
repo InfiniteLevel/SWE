@@ -14,7 +14,7 @@
 #include "Writers/NetCDFWriter.hpp"
 #include "Writers/Writer.hpp"
 
-constexpr int SYNC_EVERY = 10;
+constexpr int SYNC_EVERY = 0;
 
 int main(int argc, char** argv) {
   // Triggers signals on floating point errors, i.e. prohibits quiet NaNs and alike.
@@ -84,7 +84,7 @@ int main(int argc, char** argv) {
   }
 
   auto boundaryTypeLeft = BoundaryType::Outflow;
-  if(boundaryTypeLeftString == ""){
+  if(boundaryTypeLeftString.empty()){
     boundaryTypeLeft = boundaryType;
   }else if(boundaryTypeLeftString == "Outflow"){
     boundaryTypeLeft = BoundaryType::Outflow;
@@ -102,7 +102,7 @@ int main(int argc, char** argv) {
 
   auto boundaryTypeRight = BoundaryType::Outflow;
 
-  if(boundaryTypeRightString == ""){
+  if(boundaryTypeRightString.empty()){
     boundaryTypeRight = boundaryType;
   }else if(boundaryTypeRightString == "Outflow"){
     boundaryTypeRight = BoundaryType::Outflow;
@@ -120,7 +120,7 @@ int main(int argc, char** argv) {
 
   auto boundaryTypeTop = BoundaryType::Outflow;
 
-  if(boundaryTypeTopString == ""){
+  if(boundaryTypeTopString.empty()){
     boundaryTypeTop = boundaryType;
   }else if(boundaryTypeTopString == "Outflow"){
     boundaryTypeTop = BoundaryType::Outflow;
@@ -138,7 +138,7 @@ int main(int argc, char** argv) {
 
   auto boundaryTypeBottom = BoundaryType::Outflow;
 
-  if(boundaryTypeBottomString == ""){
+  if(boundaryTypeBottomString.empty()){
     boundaryTypeBottom = boundaryType;
   }else if(boundaryTypeBottomString == "Outflow"){
     boundaryTypeBottom = BoundaryType::Outflow;
@@ -154,7 +154,7 @@ int main(int argc, char** argv) {
     std::cout << "Warning: boundary type specified for the bottom boundary does not exist, using default type Outflow\n";
   }
 
-  if(checkPointPath == ""){
+  if(checkPointPath.empty()){
     // Scenario
     Scenarios::TsunamiScenario scenario = Scenarios::TsunamiScenario{bathymetry, displacement, simulationEndTime, boundaryTypeLeft, boundaryTypeTop, boundaryTypeRight, boundaryTypeBottom};
 
@@ -239,8 +239,10 @@ int main(int argc, char** argv) {
     // Compute the size of a single cell
     RealType cellSizeX = scenario.getCellSizeX();
     RealType cellSizeY = scenario.getCellSizeY();
+    numberOfGridCellsX = scenario.getNumberOfCellsX();
+    numberOfGridCellsY = scenario.getNumberOfCellsY();
 
-    auto splitBlock = Blocks::DimensionalSplitting(scenario.getNumberOfCellsX(), scenario.getNumberOfCellsY(), cellSizeX, cellSizeY);
+    auto splitBlock = Blocks::DimensionalSplitting(numberOfGridCellsX, numberOfGridCellsY, cellSizeX, cellSizeY);
     RealType originX = scenario.getBoundaryPos(BoundaryEdge::Left);
     RealType originY = scenario.getBoundaryPos(BoundaryEdge::Bottom);
     splitBlock.initialiseScenarioFromCheckpoint(originX, originY, scenario, false);
@@ -263,8 +265,8 @@ int main(int argc, char** argv) {
     auto writer= Writers::NetCDFWriter(checkPointPath,
                                         splitBlock.getBathymetry(),scenario.getCurrentTimestep(),
       boundarySize,
-      scenario.getNumberOfCellsX(),
-      scenario.getNumberOfCellsY(),
+      numberOfGridCellsX,
+      numberOfGridCellsY,
       cellSizeX,
       cellSizeY,
       originX,
