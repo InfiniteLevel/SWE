@@ -23,5 +23,5 @@ namespace netCDFIO {
    * Opens a file and fetches all values of a specified attribute. Mostly useful for attributes
    * containing a single value and not arrays.
    */
-  std::string& getAttribute(const std::string& filename, const std::string& attribute);
+  std::string getAttribute(const std::string& filename, const std::string& attribute);
 }

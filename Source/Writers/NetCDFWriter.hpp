@@ -34,7 +34,6 @@
 #include <string>
 
 namespace Writers {
-#define ENABLE_NETCDF
 #ifdef ENABLE_NETCDF
 
   class NetCDFWriter: public Writer {

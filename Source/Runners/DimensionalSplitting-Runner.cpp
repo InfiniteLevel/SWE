@@ -68,11 +68,11 @@ int main(int argc, char** argv) {
   std::string   checkPointPath    = args.getArgument<std::string>("chekpoint-path", "");
 
 
-  BoundaryType boundaryType = stringToBoundaryType(boundaryTypeString);
-  BoundaryType boundaryTypeLeft = stringToBoundaryType(boundaryTypeLeftString);
-  BoundaryType boundaryTypeRight = stringToBoundaryType(boundaryTypeRightString);
-  BoundaryType boundaryTypeTop = stringToBoundaryType(boundaryTypeTopString);
-  BoundaryType boundaryTypeBottom = stringToBoundaryType(boundaryTypeBottomString);
+  BoundaryType boundaryType = stringToBoundaryType(boundaryTypeString, BoundaryType::Outflow);
+  BoundaryType boundaryTypeLeft = stringToBoundaryType(boundaryTypeLeftString, boundaryType);
+  BoundaryType boundaryTypeRight = stringToBoundaryType(boundaryTypeRightString, boundaryType);
+  BoundaryType boundaryTypeTop = stringToBoundaryType(boundaryTypeTopString, boundaryType);
+  BoundaryType boundaryTypeBottom = stringToBoundaryType(boundaryTypeBottomString, boundaryType);
 
 
   if(checkPointPath.empty()){

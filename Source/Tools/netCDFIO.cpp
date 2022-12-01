@@ -25,7 +25,7 @@ RealType netCDFIO::getLastValue(const std::string& filename, const std::string& 
   return res;
 }
 
-std::string& netCDFIO::getAttribute(const std::string& filename, const std::string& attribute){
+std::string netCDFIO::getAttribute(const std::string& filename, const std::string& attribute){
   NcFile file(filename, NcFile::read);
   auto att = file.getAtt(attribute);
   std::string res;

@@ -28,7 +28,6 @@
  */
 
 #include "NetCDFWriter.hpp"
-#define ENABLE_NETCDF
 #ifdef ENABLE_NETCDF
 
 #include <cassert>
@@ -280,7 +279,6 @@ void Writers::NetCDFWriter::writeTimeStep(
     // Write bathymetry
     writeVarTimeIndependent(bathymetry_, bVar_);
   }
-  std::cout << "Timestep: " << timeStep_ << std::endl;
   // Write time
   std::size_t timeStep = timeStep_;
   nc_put_var1_double(dataFile_, timeVar_, &timeStep, &time);

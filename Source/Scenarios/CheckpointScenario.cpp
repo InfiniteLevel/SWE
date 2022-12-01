@@ -27,10 +27,10 @@ Scenarios::CheckpointScenario::CheckpointScenario(std::string &filename):
     getUpperBound(filename_, "y")},
     dx_(calculateDelta(filename_, "x")),
     dy_(calculateDelta(filename_, "y")),
-    boundaryTypeLeft_(stringToBoundaryType(getAttribute(filename_, "left-boundary"))),
-    boundaryTypeTop_(stringToBoundaryType(getAttribute(filename_, "top-boundary"))),
-    boundaryTypeRight_(stringToBoundaryType(getAttribute(filename_, "right-boundary"))),
-    boundaryTypeBottom_(stringToBoundaryType(getAttribute(filename_, "bottom-boundary")))
+    boundaryTypeLeft_(stringToBoundaryType(getAttribute(filename_, "left-boundary"), BoundaryType::Outflow)),
+    boundaryTypeTop_(stringToBoundaryType(getAttribute(filename_, "top-boundary"), BoundaryType::Outflow)),
+    boundaryTypeRight_(stringToBoundaryType(getAttribute(filename_, "right-boundary"), BoundaryType::Outflow)),
+    boundaryTypeBottom_(stringToBoundaryType(getAttribute(filename_, "bottom-boundary"), BoundaryType::Outflow))
     {
   initializeValuesFromFile();
     }
