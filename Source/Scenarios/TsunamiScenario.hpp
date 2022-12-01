@@ -5,7 +5,7 @@
 #include <Tools/Float2D.hpp>
 #include <netcdf>
 #include <iostream>
-
+#include <Tools/netCDFIO.hpp>
 
 namespace Scenarios {
 
@@ -36,8 +36,8 @@ namespace Scenarios {
     int nyDisplacement_;
     Tools::Float2D<RealType> b_;
     Tools::Float2D<RealType> d_; //displacement
-    RealType boundaries[4];
-    RealType boundariesDisplacement[4];
+    RealType boundaries_[4];
+    RealType boundariesDisplacement_[4];
     RealType dxBathymetry_;
     RealType dyBathymetry_;
     RealType dxDisplacement_;
@@ -48,22 +48,10 @@ namespace Scenarios {
     BoundaryType boundaryTypeBottom_;
 
     /**
-     * Opens a file and extracts the dimensions of an attribute
-     */
-    static int      getAttributeSize(const std::string& filename, const std::string& attribute);
-    /**
-     * Opens a file and fetches the value of the first element of a specified attribute
-     */
-    static RealType getFirstValue(const std::string& filename, const std::string& attribute);
-    /**
-     * Opens a file and fetches the value of the last element of a specified attribute
-     */
-    RealType        getLastValue(const std::string& filename, const std::string& attribute);
-    /**
      * Reads the content of both the bathymetry and displacement file and stores the values in b_
      * and d_ respectively
      */
-    void readFiles();
+    void initializeValuesFromFile();
   };
 
 } // namespace Scenarios

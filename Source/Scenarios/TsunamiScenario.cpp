@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cassert>
 using namespace netCDF;
+using namespace netCDFIO;
 
 bool warnedAboutEmptyFilePath = false;
 
@@ -17,25 +18,25 @@ Scenarios::TsunamiScenario::TsunamiScenario(std::string &filenameBathymetry, std
     nyDisplacement_(getAttributeSize(filenameDisplacement, "y")),
     b_(nxBathymetry_, nyBathymetry_),
     d_(nxDisplacement_, nyDisplacement_),
-    boundaries{
+    boundaries_{
     getFirstValue(filenameBathymetry, "x"),
     getLastValue(filenameBathymetry, "x"),
     getFirstValue(filenameBathymetry, "y"),
     getLastValue(filenameBathymetry, "y")},
-    boundariesDisplacement{
+    boundariesDisplacement_{
     getFirstValue(filenameDisplacement, "x"),
     getLastValue(filenameDisplacement, "x"),
     getFirstValue(filenameDisplacement, "y"),
     getLastValue(filenameDisplacement, "y")},
-    dxBathymetry_((boundaries[1] - boundaries[0]) / (nxBathymetry_-1)),
-    dyBathymetry_((boundaries[3] - boundaries[2]) / (nyBathymetry_-1)),
-    dxDisplacement_((boundariesDisplacement[1] - boundariesDisplacement[0]) / (nxDisplacement_-1)),
-    dyDisplacement_((boundariesDisplacement[3] - boundariesDisplacement[2]) / (nyDisplacement_-1)),
+    dxBathymetry_((boundaries_[1] - boundaries_[0]) / (nxBathymetry_-1)),
+    dyBathymetry_((boundaries_[3] - boundaries_[2]) / (nyBathymetry_-1)),
+    dxDisplacement_((boundariesDisplacement_[1] - boundariesDisplacement_[0]) / (nxDisplacement_-1)),
+    dyDisplacement_((boundariesDisplacement_[3] - boundariesDisplacement_[2]) / (nyDisplacement_-1)),
     boundaryTypeLeft_(boundaryTypeLeft),
     boundaryTypeTop_(boundaryTypeTop),
     boundaryTypeRight_(boundaryTypeRight),
     boundaryTypeBottom_(boundaryTypeBottom){
-        readFiles();
+      initializeValuesFromFile();
     }
 
 
@@ -44,9 +45,9 @@ RealType Scenarios::TsunamiScenario::getWaterHeight(RealType x, RealType y) cons
 }
 
 RealType Scenarios::TsunamiScenario::getDisplacement(RealType x, RealType y) const {
-    if (boundariesDisplacement[0] <= x && x <= boundariesDisplacement[1] && boundariesDisplacement[2] <= y && y <= boundariesDisplacement[3]) {
-      int scaledX     = int(round((x - boundariesDisplacement[0]) / dxDisplacement_));
-      int scaledY     = int(round((y - boundariesDisplacement[2]) / dyDisplacement_));
+    if (boundariesDisplacement_[0] <= x && x <= boundariesDisplacement_[1] && boundariesDisplacement_[2] <= y && y <= boundariesDisplacement_[3]) {
+      int scaledX     = int(round((x - boundariesDisplacement_[0]) / dxDisplacement_));
+      int scaledY     = int(round((y - boundariesDisplacement_[2]) / dyDisplacement_));
 
       if (scaledX < 0)
         scaledX = 0;
@@ -64,8 +65,8 @@ RealType Scenarios::TsunamiScenario::getDisplacement(RealType x, RealType y) con
 
 
 RealType Scenarios::TsunamiScenario::getOriginalBathymetry(RealType x, RealType y) const{
-  int scaledX     = int(round((x - boundaries[0]) / dxBathymetry_));
-  int scaledY     = int(round((y - boundaries[2]) / dyBathymetry_));
+  int scaledX     = int(round((x - boundaries_[0]) / dxBathymetry_));
+  int scaledY     = int(round((y - boundaries_[2]) / dyBathymetry_));
 
   //rounding might create indices which are out of bounds
   if (scaledX < 0)
@@ -107,18 +108,18 @@ BoundaryType Scenarios::TsunamiScenario::getBoundaryType([[maybe_unused]] Bounda
 
 RealType Scenarios::TsunamiScenario::getBoundaryPos(BoundaryEdge edge) const {
   if (edge == BoundaryEdge::Left) {
-    return boundaries[0];
+    return boundaries_[0];
   } else if (edge == BoundaryEdge::Right) {
-    return boundaries[1];
+    return boundaries_[1];
   } else if (edge == BoundaryEdge::Bottom) {
-    return boundaries[2];
+    return boundaries_[2];
   } else {
-    return boundaries[3];
+    return boundaries_[3];
   }
 }
 
 
-void Scenarios::TsunamiScenario::readFiles() {
+void Scenarios::TsunamiScenario::initializeValuesFromFile() {
   NcFile bathymetryFile(filenameBathymetry_, NcFile::read);
   NcVar bath = bathymetryFile.getVar("z");
   assert(int(bath.getDim(1).getSize()) == nxBathymetry_);
@@ -148,30 +149,4 @@ void Scenarios::TsunamiScenario::readFiles() {
   }
 }
 
-int Scenarios::TsunamiScenario::getAttributeSize(const std::string& filename, const std::string& attribute) {
-  if(filename == "" && !warnedAboutEmptyFilePath){
-    warnedAboutEmptyFilePath = true;
-    std::cout << "Warning: You are using the default (empty) path for the bathymetry or displacement file. This may cause problems. To see how to pass paths, call the program with the --help flag.\n";
-  }
-  NcFile file(filename, NcFile::read);
-  NcVar  attr = file.getVar(attribute);
-  return int(attr.getDim(0).getSize());
-}
-
-RealType Scenarios::TsunamiScenario::getFirstValue(const std::string& filename, const std::string& attribute) {
-    NcFile file(filename, NcFile::read);
-    NcVar attr = file.getVar(attribute);
-    RealType res;
-    attr.getVar(std::vector<size_t>{0}, &res);
-    return res;
-}
-
-RealType Scenarios::TsunamiScenario::getLastValue(const std::string& filename, const std::string& attribute) {
-    NcFile file(filename, NcFile::read);
-    NcVar attr = file.getVar(attribute);
-    size_t maxIndex = attr.getDim(0).getSize() - 1;
-    RealType res;
-    attr.getVar(std::vector<size_t>{maxIndex}, &res);
-    return res;
-}
 

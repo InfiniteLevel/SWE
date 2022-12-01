@@ -13,6 +13,7 @@
 #include "Writers/VTKWriter.hpp"
 #include "Writers/NetCDFWriter.hpp"
 #include "Writers/Writer.hpp"
+#include "BoundaryType.hpp"
 
 constexpr int SYNC_EVERY = 0;
 
@@ -67,92 +68,12 @@ int main(int argc, char** argv) {
   std::string   checkPointPath    = args.getArgument<std::string>("chekpoint-path", "");
 
 
-  auto boundaryType = BoundaryType::Outflow;
+  BoundaryType boundaryType = stringToBoundaryType(boundaryTypeString);
+  BoundaryType boundaryTypeLeft = stringToBoundaryType(boundaryTypeLeftString);
+  BoundaryType boundaryTypeRight = stringToBoundaryType(boundaryTypeRightString);
+  BoundaryType boundaryTypeTop = stringToBoundaryType(boundaryTypeTopString);
+  BoundaryType boundaryTypeBottom = stringToBoundaryType(boundaryTypeBottomString);
 
-  if(boundaryTypeString == "Outflow"){
-    boundaryType = BoundaryType::Outflow;
-  }else if(boundaryTypeString == "Wall"){
-    boundaryType = BoundaryType::Wall;
-  }else if(boundaryTypeString == "Inflow"){
-    boundaryType = BoundaryType::Inflow;
-  }else if(boundaryTypeString == "Connect"){
-    boundaryType = BoundaryType::Connect;
-  }else if(boundaryTypeString == "Passive"){
-    boundaryType = BoundaryType::Passive;
-  }else{
-    std::cout << "Warning: boundary type specified does not exist, using default type Outflow\n";
-  }
-
-  auto boundaryTypeLeft = BoundaryType::Outflow;
-  if(boundaryTypeLeftString.empty()){
-    boundaryTypeLeft = boundaryType;
-  }else if(boundaryTypeLeftString == "Outflow"){
-    boundaryTypeLeft = BoundaryType::Outflow;
-  }else if(boundaryTypeLeftString == "Wall"){
-    boundaryTypeLeft = BoundaryType::Wall;
-  }else if(boundaryTypeLeftString == "Inflow"){
-    boundaryTypeLeft = BoundaryType::Inflow;
-  }else if(boundaryTypeLeftString == "Connect"){
-    boundaryTypeLeft = BoundaryType::Connect;
-  }else if(boundaryTypeLeftString == "Passive"){
-    boundaryTypeLeft = BoundaryType::Passive;
-  }else{
-    std::cout << "Warning: boundary type specified for the left boundary does not exist, using default type Outflow\n";
-  }
-
-  auto boundaryTypeRight = BoundaryType::Outflow;
-
-  if(boundaryTypeRightString.empty()){
-    boundaryTypeRight = boundaryType;
-  }else if(boundaryTypeRightString == "Outflow"){
-    boundaryTypeRight = BoundaryType::Outflow;
-  }else if(boundaryTypeRightString == "Wall"){
-    boundaryTypeRight = BoundaryType::Wall;
-  }else if(boundaryTypeRightString == "Inflow"){
-    boundaryTypeRight = BoundaryType::Inflow;
-  }else if(boundaryTypeRightString == "Connect"){
-    boundaryTypeRight = BoundaryType::Connect;
-  }else if(boundaryTypeRightString == "Passive"){
-    boundaryTypeRight = BoundaryType::Passive;
-  }else{
-    std::cout << "Warning: boundary type specified for the right boundary does not exist, using default type Outflow\n";
-  }
-
-  auto boundaryTypeTop = BoundaryType::Outflow;
-
-  if(boundaryTypeTopString.empty()){
-    boundaryTypeTop = boundaryType;
-  }else if(boundaryTypeTopString == "Outflow"){
-    boundaryTypeTop = BoundaryType::Outflow;
-  }else if(boundaryTypeTopString == "Wall"){
-    boundaryTypeTop = BoundaryType::Wall;
-  }else if(boundaryTypeTopString == "Inflow"){
-    boundaryTypeTop = BoundaryType::Inflow;
-  }else if(boundaryTypeTopString == "Connect"){
-    boundaryTypeTop = BoundaryType::Connect;
-  }else if(boundaryTypeTopString == "Passive"){
-    boundaryTypeTop = BoundaryType::Passive;
-  }else{
-    std::cout << "Warning: boundary type specified for the top boundary does not exist, using default type Outflow\n";
-  }
-
-  auto boundaryTypeBottom = BoundaryType::Outflow;
-
-  if(boundaryTypeBottomString.empty()){
-    boundaryTypeBottom = boundaryType;
-  }else if(boundaryTypeBottomString == "Outflow"){
-    boundaryTypeBottom = BoundaryType::Outflow;
-  }else if(boundaryTypeBottomString == "Wall"){
-    boundaryTypeBottom = BoundaryType::Wall;
-  }else if(boundaryTypeBottomString == "Inflow"){
-    boundaryTypeBottom = BoundaryType::Inflow;
-  }else if(boundaryTypeBottomString == "Connect"){
-    boundaryTypeBottom = BoundaryType::Connect;
-  }else if(boundaryTypeBottomString == "Passive"){
-    boundaryTypeBottom = BoundaryType::Passive;
-  }else{
-    std::cout << "Warning: boundary type specified for the bottom boundary does not exist, using default type Outflow\n";
-  }
 
   if(checkPointPath.empty()){
     // Scenario

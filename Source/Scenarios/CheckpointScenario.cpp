@@ -3,19 +3,20 @@
 #include <cmath>
 #include <cassert>
 using namespace netCDF;
+using namespace netCDFIO;
 
 Scenarios::CheckpointScenario::CheckpointScenario(std::string &filename):
     Scenario(),
     filename_(filename),
     simulationEndTime_(fetchSimulationEndTime()),
-    nx_(getAttributeSize(filename, "x")),
+    nx_(getAttributeSize(filename_, "x")),
     //currentCheckpoints_(calculateCurrentCheckpoints()), //not necessary, costs performance?
-    ny_(getAttributeSize(filename, "y")),
+    ny_(getAttributeSize(filename_, "y")),
+    //maybe won't give an appropriate result, as time may be specified as unlimited, solution: add global attribute current number of timesteps, might be the same as currentCheckpoints
     nTime_(getAttributeSize(filename_, "time")),
     totalCheckpoints_(fetchTotalCheckpoints()),
     currentTime_(getLastValue(filename_, "time")),
     b_(nx_, ny_),
-    //maybe won't give an appropriate result, as time may be specified as unlimited, solution: add global attribute current number of timesteps, might be the same as currentCheckpoints
     h_(nx_, ny_),
     hu_(nx_, ny_),
     hv_(nx_, ny_),
@@ -26,10 +27,10 @@ Scenarios::CheckpointScenario::CheckpointScenario(std::string &filename):
     getUpperBound(filename_, "y")},
     dx_(calculateDelta(filename_, "x")),
     dy_(calculateDelta(filename_, "y")),
-    boundaryTypeLeft_(getBoundaryType("left-boundary")),
-    boundaryTypeTop_(getBoundaryType("top-boundary")),
-    boundaryTypeRight_(getBoundaryType("right-boundary")),
-    boundaryTypeBottom_(getBoundaryType("bottom-boundary"))
+    boundaryTypeLeft_(stringToBoundaryType(getAttribute(filename_, "left-boundary"))),
+    boundaryTypeTop_(stringToBoundaryType(getAttribute(filename_, "top-boundary"))),
+    boundaryTypeRight_(stringToBoundaryType(getAttribute(filename_, "right-boundary"))),
+    boundaryTypeBottom_(stringToBoundaryType(getAttribute(filename_, "bottom-boundary")))
     {
   initializeValuesFromFile();
     }
@@ -176,27 +177,12 @@ void Scenarios::CheckpointScenario::initializeValuesFromFile() {
   }
 }
 
-int Scenarios::CheckpointScenario::getAttributeSize(const std::string& filename, const std::string& attribute) {
-  NcFile file(filename, NcFile::read);
-  NcVar  attr = file.getVar(attribute);
-  return int(attr.getDim(0).getSize());
-}
-
 RealType Scenarios::CheckpointScenario::getLowerBound(const std::string& filename, const std::string& attribute) {
     NcFile file(filename, NcFile::read);
     NcVar attr = file.getVar(attribute);
     RealType res;
     attr.getVar(std::vector<size_t>{0}, &res);
     return res - 0.5 * calculateDelta(filename, attribute);
-}
-
-RealType Scenarios::CheckpointScenario::getLastValue(const std::string& filename, const std::string& attribute) {
-    NcFile file(filename, NcFile::read);
-    NcVar attr = file.getVar(attribute);
-    size_t maxIndex = attr.getDim(0).getSize() - 1;
-    RealType res;
-    attr.getVar(std::vector<size_t>{maxIndex}, &res);
-    return res;
 }
 
 RealType Scenarios::CheckpointScenario::getUpperBound(const std::string& filename, const std::string& attribute) {
@@ -218,43 +204,6 @@ RealType Scenarios::CheckpointScenario::calculateDelta(std::string filename, std
 }
 
 
-
-BoundaryType Scenarios::CheckpointScenario::stringToBoundaryType(std::string& str){
-    auto res = BoundaryType::Outflow;
-
-  if(str == "Outflow"){
-    res = BoundaryType::Outflow;
-  }else if(str == "Wall"){
-    res = BoundaryType::Wall;
-  }else if(str == "Inflow"){
-    res = BoundaryType::Inflow;
-  }else if(str == "Connect"){
-    res = BoundaryType::Connect;
-  }else if(str == "Passive"){
-    res = BoundaryType::Passive;
-  }else{
-    res = BoundaryType::Outflow;
-  }
-
-  return res;
-}
-
-double Scenarios::CheckpointScenario::fetchSimulationEndTime(){
-    NcFile file(filename_, NcFile::read);
-    auto att = file.getAtt("simulation-endtime");
-    std::string res;
-    att.getValues(res);
-    return std::stod(res);
-}
-
-int Scenarios::CheckpointScenario::fetchTotalCheckpoints(){
-    NcFile file(filename_, NcFile::read);
-    auto att = file.getAtt("total-checkpoints");
-    std::string res;
-    att.getValues(res);
-    return std::stoi(res);
-}
-
 /*int Scenarios::CheckpointScenario::calculateCurrentCheckpoints(){
     NcFile file(filename_, NcFile::read);
     auto att = file.getAtt("current-checkpoints");
@@ -263,16 +212,7 @@ int Scenarios::CheckpointScenario::fetchTotalCheckpoints(){
     return std::stoi(res);
 }*/
 
-BoundaryType Scenarios::CheckpointScenario::getBoundaryType(std::string boundary){
-    NcFile file(filename_, NcFile::read);
-    auto att = file.getAtt(boundary);
-    std::string res;
-    att.getValues(res);
-    return stringToBoundaryType(res);
-}
-
-
-int Scenarios::CheckpointScenario::getTotalCheckpoints(){
+int Scenarios::CheckpointScenario::getTotalCheckpoints() const{
     return totalCheckpoints_;
 }
 
@@ -280,28 +220,34 @@ int Scenarios::CheckpointScenario::getTotalCheckpoints(){
     return currentCheckpoints_;
 }*/
 
-double Scenarios::CheckpointScenario::getCurrentTime(){
+double Scenarios::CheckpointScenario::getCurrentTime() const{
     return currentTime_;
 }
 
-int Scenarios::CheckpointScenario::getCurrentTimestep(){
+int Scenarios::CheckpointScenario::getCurrentTimestep() const{
     return nTime_;
 }
 
-RealType Scenarios::CheckpointScenario::getCellSizeX(){
+RealType Scenarios::CheckpointScenario::getCellSizeX() const{
     return dx_;
 }
 
-RealType Scenarios::CheckpointScenario::getCellSizeY(){
+RealType Scenarios::CheckpointScenario::getCellSizeY() const{
     return dy_;
 }
 
-int Scenarios::CheckpointScenario::getNumberOfCellsX(){
+int Scenarios::CheckpointScenario::getNumberOfCellsX() const{
     return nx_;
 }
 
-int Scenarios::CheckpointScenario::getNumberOfCellsY(){
+int Scenarios::CheckpointScenario::getNumberOfCellsY() const{
     return ny_;
 }
-
-
+double Scenarios::CheckpointScenario::fetchSimulationEndTime() {
+  std::string endtime = getAttribute(filename_, "simulation-endtime");
+  return std::stod(endtime);
+}
+int Scenarios::CheckpointScenario::fetchTotalCheckpoints() {
+  std::string checkpoints = getAttribute(filename_, "total-checkpoints");
+  return std::stoi(checkpoints);
+}

@@ -5,6 +5,8 @@
 #include <Tools/Float2D.hpp>
 #include <netcdf>
 #include <iostream>
+#include "BoundaryType.hpp"
+#include <Tools/netCDFIO.hpp>
 
 
 namespace Scenarios {
@@ -22,31 +24,26 @@ namespace Scenarios {
     RealType getHu(RealType x, RealType y) const;
     RealType getHv(RealType x, RealType y) const;
 
-    Tools::Float2D<RealType> getWaterMomentumX() const;
-    Tools::Float2D<RealType> getWaterMomentumY() const;
 
     double getEndSimulationTime() const override;
 
     BoundaryType getBoundaryType(BoundaryEdge edge) const override;
     RealType     getBoundaryPos(BoundaryEdge edge) const override;
 
-    double getSimulationEndTime();
 
-    int getTotalCheckpoints();
+    int getTotalCheckpoints() const;
 
-    int getCurrentCheckpoints();
+    double getCurrentTime() const;
 
-    double getCurrentTime();
+    int getCurrentTimestep() const;
 
-    int getCurrentTimestep();
+    RealType getCellSizeX() const;
 
-    RealType getCellSizeX();
+    RealType getCellSizeY() const;
 
-    RealType getCellSizeY();
+    int getNumberOfCellsX() const;
 
-    int getNumberOfCellsX();
-
-    int getNumberOfCellsY();
+    int getNumberOfCellsY() const;
   private:
     std::string filename_;
     double simulationEndTime_;
@@ -68,13 +65,6 @@ namespace Scenarios {
     BoundaryType boundaryTypeRight_;
     BoundaryType boundaryTypeBottom_;
 
-    BoundaryType stringToBoundaryType(std::string& str);
-
-    /**
-     * Opens a file and extracts the dimensions of an attribute
-     */
-    static int      getAttributeSize(const std::string& filename, const std::string& attribute);
-
     /**
      * Gets the lower bound of an attribute. The first value is not considered to be the lower bound; it is rather assumed
      * the first value is equal to lower bound - 0.5 delta, since that's how instances of Block classes calculate them.
@@ -85,33 +75,28 @@ namespace Scenarios {
      * the last value is equal to upper bound - 0.5 delta, since that's how instances of Block classes calculate them.
      */
     RealType        getUpperBound(const std::string& filename, const std::string& attribute);
-    /**
-     * Opens a file and fetches the value of the last element of a specified attribute
-     */
-    RealType        getLastValue(const std::string& filename, const std::string& attribute);
+
     /**
      * Reads the content of the checkpoint file and stores the values in the according places
      */
     void initializeValuesFromFile();
 
     /**
-    * @brief @brief read global attribute simulationEndTime and return its value as double
+    * @brief @brief read global attribute simulation-endtime from filepath and return its value as double
     * 
     * @return double simulationEndTime
     */
     double fetchSimulationEndTime();
 
+    /**
+    * @brief @brief read global attribute total-checkpoints from filepath and return its value as double
+    *
+    * @return double simulationEndTime
+     */
     int fetchTotalCheckpoints();
 
     //int calculateCurrentCheckpoints();
 
-    /**
-     * Returns the corresponding boundary type found in the checkpoint file.
-     * @param boundary : Can either be "left-boundary", "right-boundary", "top-boundary", or "bottom-boundary". Otherwise
-     * undefined behavior.
-     * @return Corresponding boundary type
-     */
-    BoundaryType getBoundaryType(std::string boundary);
 
     static RealType calculateDelta(std::string filename, std::string attributeName);
   };
