@@ -53,7 +53,7 @@ void Blocks::DimensionalSplitting::computeNumericalFluxesY(){
   
   #ifndef NDEBUG
   assert(maxWaveSpeedY != 0);
-  //assert(maxTimeStep_ < RealType{0.5} * (dy_ / maxWaveSpeedY));
+  assert(maxTimeStep_ < RealType{0.5} * (dy_ / maxWaveSpeedY));
 #endif
 }
 
