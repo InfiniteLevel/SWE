@@ -2,16 +2,18 @@
 
 #include "Block.hpp"
 
-#include "Solvers/FWaveSolver1D.hpp"
-#include "Tools/Float2D.hpp"
 #include "Scenarios/CheckpointScenario.hpp"
 #include "Scenarios/Scenario.hpp"
+#include "Scenarios/TsunamiScenario.hpp"
+#include "Solvers/FWaveSolver1D.hpp"
+#include "Tools/Float2D.hpp"
 
 namespace Blocks {
     class DimensionalSplitting: public Block{
         private:
             Solvers::FWaveSolver1D<RealType> solver_;
-
+            bool hasReadOriginalBathymetry;
+            Tools::Float2D<RealType> bo_; // original bathymetry before displacement
     //! net-updates for the heights of the cells on the left sides of the vertical edges.
     Tools::Float2D<RealType> hNetUpdatesLeft_;
     //! net-updates for the heights of the cells on the right sides of the vertical edges.
@@ -101,6 +103,8 @@ namespace Blocks {
              * @param row Row
              */
             void setBathymetryColumn(const RealType* b, int col);
+
+            Tools::Float2D<RealType>& getOriginalBathymetry(Scenarios::TsunamiScenario& scenario);
 
             void initialiseScenarioFromCheckpoint(RealType offsetX, RealType offsetY, Scenarios::CheckpointScenario& scenario, const bool useMultipleBlocks);
     };
