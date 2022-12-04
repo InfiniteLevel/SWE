@@ -58,6 +58,9 @@ void Blocks::DimensionalSplitting::computeNumericalFluxesY(){
 
 void Blocks::DimensionalSplitting::computeNumericalFluxes() {
   RealType maxWaveSpeed = RealType(0.0);
+#ifndef NDEBUG
+  RealType maxWaveSpeedArea = RealType(0.0); // may be used to determine speed of a specific wave for example
+#endif
 
   for (int i = 1; i < nx_ + 2; i++) {
     for (int j = 0; j < ny_ + 2; ++j) {
@@ -80,6 +83,15 @@ void Blocks::DimensionalSplitting::computeNumericalFluxes() {
 
       // Update the maximum wave speed
       maxWaveSpeed = std::max(maxWaveSpeed, maxEdgeSpeed);
+#ifndef NDEBUG
+      // this allows to check the wave speed in a specified region while debugging, e.g. to find out the speed of the main wave
+      RealType x = i * dx_ + offsetX_;
+      RealType y = j * dy_ + offsetY_;
+      // area in which to check for the highest wave speed
+      if (0 < x && x < 500000 && 0 < y && y < 500000) {
+        maxWaveSpeedArea = std::max(maxWaveSpeedArea, maxEdgeSpeed);
+      }
+#endif
     }
   }
 
