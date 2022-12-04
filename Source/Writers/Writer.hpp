@@ -62,7 +62,6 @@ namespace Writers {
     const int nY_;
 
     const Tools::Float2D<RealType>& bathymetry_;
-    const Tools::Float2D<RealType>& bathymetryOriginal_; //bathymetry before displacement
     const BoundarySize              boundarySize_;
 
     int timeStep_;
@@ -86,7 +85,6 @@ namespace Writers {
     Writer(
       const std::string&              fileName,
       const Tools::Float2D<RealType>& bathymetry,
-      const Tools::Float2D<RealType>& bathymetryOriginal,
       const BoundarySize&             boundarySize,
       int                             nX,
       int                             nY

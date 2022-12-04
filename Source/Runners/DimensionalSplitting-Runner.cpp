@@ -105,8 +105,7 @@ int main(int argc, char** argv) {
 
 
     auto writer= Writers::NetCDFWriter(baseName, 
-      splitBlock.getBathymetry(),
-splitBlock.getOriginalBathymetry(scenario),
+      splitBlock.getBathymetry(), 
       boundarySize,
       numberOfGridCellsX,
       numberOfGridCellsY,

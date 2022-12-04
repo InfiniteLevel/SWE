@@ -61,7 +61,7 @@ std::shared_ptr<Writers::Writer> Writers::Writer::createWriterInstance(
 
 #if defined(ENABLE_NETCDF)
   auto writer = std::make_shared<NetCDFWriter>(
-    fileName, bathymetry, bathymetry, boundarySize, nX, nY, dX, dY, originX, originY, flush
+    fileName, bathymetry, boundarySize, nX, nY, dX, dY, originX, originY, flush
   );
 #else
   auto writer = std::make_shared<VTKWriter>(fileName, bathymetry, boundarySize, nX, nY, dX, dY, offsetX, offsetY);
@@ -73,7 +73,6 @@ std::shared_ptr<Writers::Writer> Writers::Writer::createWriterInstance(
 Writers::Writer::Writer(
   const std::string&              fileName,
   const Tools::Float2D<RealType>& bathymetry,
-  const Tools::Float2D<RealType>& bathymetryOriginal,
   const BoundarySize&             boundarySize,
   int                             nX,
   int                             nY
@@ -82,6 +81,5 @@ Writers::Writer::Writer(
   nX_(nX),
   nY_(nY),
   bathymetry_(bathymetry),
-  bathymetryOriginal_(bathymetryOriginal),
   boundarySize_(boundarySize),
   timeStep_(0) {}

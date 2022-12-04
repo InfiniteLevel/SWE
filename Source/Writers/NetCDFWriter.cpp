@@ -73,7 +73,6 @@ std::string Writers::NetCDFWriter::boundaryTypeToString(BoundaryType boundaryTyp
 Writers::NetCDFWriter::NetCDFWriter(
   const std::string&              baseName,
   const Tools::Float2D<RealType>& bathymetry,
-  const Tools::Float2D<RealType>& bathymetryOriginal,
   const BoundarySize&             boundarySize,
   int                             nX,
   int                             nY,
@@ -83,7 +82,7 @@ Writers::NetCDFWriter::NetCDFWriter(
   RealType                        originY,
   unsigned int                    flush
 ):
-  Writer(baseName + ".nc", bathymetry, bathymetryOriginal, boundarySize, nX, nY),
+  Writer(baseName + ".nc", bathymetry, boundarySize, nX, nY),
   flush_(flush) {
   int status = -1;
 
@@ -128,8 +127,6 @@ Writers::NetCDFWriter::NetCDFWriter(
   nc_def_var(dataFile_, "hu", NC_FLOAT, 3, dims, &huVar_);
   nc_def_var(dataFile_, "hv", NC_FLOAT, 3, dims, &hvVar_);
   nc_def_var(dataFile_, "b", NC_FLOAT, 2, &dims[1], &bVar_);
-  nc_def_var(dataFile_, "bo", NC_FLOAT, 2, &dims[1], &boVar_);
-
 
   // Set attributes to match CF-1.5 convention
   ncPutAttText(NC_GLOBAL, "Conventions", "CF-1.5");
@@ -177,7 +174,7 @@ Writers::NetCDFWriter::NetCDFWriter(
   RealType                        originX,
   RealType                        originY,
   unsigned int                    flush
-):Writer(filename, bathymetry, bathymetry, boundarySize, nX, nY),
+):Writer(filename, bathymetry, boundarySize, nX, nY),
   flush_(flush)
 {
   timeStep_ = timestep;
@@ -220,7 +217,6 @@ Writers::NetCDFWriter::NetCDFWriter(
   nc_inq_varid(dataFile_,"hu", &huVar_);
   nc_inq_varid(dataFile_,"hv", &hvVar_);
   nc_inq_varid(dataFile_,"b", &bVar_);
-  nc_inq_varid(dataFile_,"bo", &boVar_);
 
   // Setup grid size
   /*float gridPosition = originX + (float).5 * dX;
@@ -282,7 +278,6 @@ void Writers::NetCDFWriter::writeTimeStep(
   if (timeStep_ == 0) {
     // Write bathymetry
     writeVarTimeIndependent(bathymetry_, bVar_);
-    writeVarTimeIndependent(bathymetryOriginal_, boVar_);
   }
   // Write time
   std::size_t timeStep = timeStep_;

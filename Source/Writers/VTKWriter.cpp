@@ -48,7 +48,7 @@ Writers::VTKWriter::VTKWriter(
   RealType                        offsetX,
   RealType                        offsetY
 ):
-  Writer(baseName, bathymetry, bathymetry, boundarySize, nX, nY),
+  Writer(baseName, bathymetry, boundarySize, nX, nY),
   dX_(dX),
   dY_(dY),
   offsetX_(offsetX),

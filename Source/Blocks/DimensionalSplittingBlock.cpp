@@ -5,8 +5,6 @@
 
 Blocks::DimensionalSplitting::DimensionalSplitting(int nx, int ny, RealType dx, RealType dy):
   Block(nx, ny, dx, dy),
-  hasReadOriginalBathymetry(false),
-  bo_(nx + 2, ny + 2),
   hNetUpdatesLeft_(nx + 1, ny + 2),
   hNetUpdatesRight_(nx + 1, ny + 2),
   huNetUpdatesLeft_(nx + 1, ny + 2),
@@ -190,16 +188,4 @@ void Blocks::DimensionalSplitting::initialiseScenarioFromCheckpoint(
 
   // Perform update after external write to variables
   synchAfterWrite();
-}
-
-Tools::Float2D<RealType>& Blocks::DimensionalSplitting::getOriginalBathymetry(Scenarios::TsunamiScenario& scenario) {
-  if (!hasReadOriginalBathymetry) {
-    for (int i = 0; i <= nx_ + 1; i++) {
-      for (int j = 0; j <= ny_ + 1; j++) {
-        bo_[i][j] = scenario.getOriginalBathymetry(offsetX_ + (i - RealType(0.5)) * dx_, offsetY_ + (j - RealType(0.5f)) * dy_);
-      }
-    }
-    hasReadOriginalBathymetry = true;
-  }
-  return bo_;
 }

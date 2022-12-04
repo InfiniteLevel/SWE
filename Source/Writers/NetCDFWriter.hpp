@@ -40,7 +40,7 @@ namespace Writers {
   private:
     int dataFile_;
 
-    int timeVar_, hVar_, huVar_, hvVar_, bVar_, boVar_;
+    int timeVar_, hVar_, huVar_, hvVar_, bVar_;
 
     /** Flush after every x write operation? */
     unsigned int flush_;
@@ -84,7 +84,6 @@ namespace Writers {
     NetCDFWriter(
       const std::string&              fileName,
       const Tools::Float2D<RealType>& bathymetry,
-      const Tools::Float2D<RealType>& bathymetryOriginal,
       const BoundarySize&             boundarySize,
       int                             nX,
       int                             nY,
