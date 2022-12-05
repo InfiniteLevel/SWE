@@ -217,7 +217,6 @@ int main(int argc, char** argv) {
     int cp{scenario.getCurrentTimestep()}; //maybe -1
     numberOfCheckPoints = scenario.getTotalCheckpoints();
     for (; cp <= numberOfCheckPoints; cp++) {
-      std::cout << "cp: " << cp << ", checkPoints[cp]: " << checkPoints[cp] << std::endl;
       while (simulationTime < checkPoints[cp]) {
         splitBlock.setGhostLayer();
         splitBlock.computeNumericalFluxes();
