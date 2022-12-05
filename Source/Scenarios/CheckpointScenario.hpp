@@ -63,7 +63,7 @@ namespace Scenarios {
     double getEndSimulationTime() const override;
 
     /**
-     * @brief Get the Boundary Type object
+     * @brief Get the boundary type
      * 
      * @param edge 
      * @return BoundaryType according boundary type
@@ -71,7 +71,7 @@ namespace Scenarios {
     BoundaryType getBoundaryType(BoundaryEdge edge) const override;
     
     /**
-     * @brief Get the Boundary Pos object
+     * @brief Get the boundary pos
      * 
      * @param edge 
      * @return RealType coordinate (for a left/right edge) or ordinate (for a top/bottom edge) of the edge
@@ -134,7 +134,6 @@ namespace Scenarios {
     int ny_;
     int nTime_;
     int totalCheckpoints_;
-    //int currentCheckpoints_;
     double currentTime_;
     Tools::Float2D<RealType> b_;
     Tools::Float2D<RealType> h_;

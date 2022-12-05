@@ -27,7 +27,7 @@ namespace Scenarios {
     RealType getWaterHeight(RealType x, RealType y) const override;
 
     /**
-     * @brief Get the Displacement object
+     * @brief Get the displacement
      * 
      * @param x x-Coordinate
      * @param y y-Coordinate
@@ -36,7 +36,7 @@ namespace Scenarios {
     RealType getDisplacement(RealType x, RealType y) const;
 
     /**
-     * @brief Get the Original Bathymetry object
+     * @brief Get the original bathymetry
      * 
      * @param x x-Coordinate
      * @param y y-Coordinate
@@ -45,7 +45,7 @@ namespace Scenarios {
     RealType getOriginalBathymetry(RealType x, RealType y) const;
 
     /**
-     * @brief Get the Bathymetry object
+     * @brief Get the bathymetry
      * 
      * @param x x-Coordinate
      * @param y y-Coordinate
@@ -61,7 +61,7 @@ namespace Scenarios {
     double getEndSimulationTime() const override;
 
     /**
-     * @brief Get the Boundary Type object
+     * @brief Get the boundary type
      * 
      * @param edge 
      * @return BoundaryType according boundary type
@@ -69,7 +69,7 @@ namespace Scenarios {
     BoundaryType getBoundaryType(BoundaryEdge edge) const override;
 
     /**
-     * @brief Get the Boundary Pos object
+     * @brief Get the boundary pos
      * 
      * @param edge 
      * @return RealType coordinate (for a left/right edge) or ordinate (for a top/bottom edge) of the edge
