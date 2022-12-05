@@ -201,3 +201,55 @@ void Blocks::DimensionalSplitting::initialiseScenarioFromCheckpoint(
   // Perform update after external write to variables
   synchAfterWrite();
 }
+
+bool Blocks::DimensionalSplitting::checkForWave(RealType x, RealType y, RealType minimumWaveHeight) {
+  int scaledX = int(round(((x - offsetX_) / dx_) - 0.5));
+  int scaledY = int(round(((y - offsetY_) / dy_) - 0.5));
+
+  // to prevent out of bounds errors due to rounding
+  if (scaledX < 0)
+    scaledX = 0;
+  else if (scaledX > nx_ - 1)
+    scaledX = nx_ - 1;
+  if (scaledY < 0)
+    scaledY = 0;
+  else if (scaledY > ny_ - 1)
+    scaledY = ny_ - 1;
+
+  if (h_[scaledX][scaledY] > 0) {
+    return h_[scaledX][scaledY] + b_[scaledX][scaledY] >= minimumWaveHeight;
+  }
+
+  // if the specified location contains no water, this loop will try to find close wet cells. It moves along the x-axis,
+  // y-axis, and the diagonals
+  int i = 1;
+  while (h_[scaledX][scaledY] <= 0) {
+    if (h_[std::min(scaledX+i, nx_-1)][scaledY] > 0) {
+      scaledX = std::min(scaledX+i, nx_-1);
+    } else if (h_[scaledX][std::min(scaledY+i, ny_-1)] > 0) {
+      scaledY = std::min(scaledY+i, ny_-1);
+    } else if (h_[std::max(scaledX-i, 0)][scaledY] > 0) {
+      scaledX = std::max(scaledX-i, 0);
+    } else if (h_[scaledX][std::max(scaledY-i, 0)] > 0) {
+      scaledY = std::max(scaledY-i, 0);
+    } else if (h_[std::min(scaledX+i, nx_-1)][std::min(scaledY+i, ny_-1)] > 0) {
+      scaledX = std::min(scaledX+i, nx_-1);
+      scaledY = std::min(scaledY+i, ny_-1);
+    } else if (h_[std::min(scaledX+i, nx_-1)][std::max(scaledY-i, 0)] > 0) {
+      scaledX = std::min(scaledX+i, nx_-1);
+      scaledY = std::max(scaledY-i, 0);
+    }else if (h_[std::max(scaledX-i, 0)][std::max(scaledY-i, 0)] > 0) {
+      scaledX = std::max(scaledX-i, 0);
+      scaledY = std::max(scaledY-i, 0);
+    }else if (h_[std::max(scaledX-i, 0)][std::min(scaledY+i, ny_-1)] > 0) {
+      scaledX = std::max(scaledX-i, 0);
+      scaledY = std::min(scaledY+i, ny_-1);
+    }
+
+    if (i >= nx_ && i >= ny_) {
+      return false;
+    }
+    i++;
+  }
+  return h_[scaledX][scaledY] + b_[scaledX][scaledY] >= minimumWaveHeight;
+}

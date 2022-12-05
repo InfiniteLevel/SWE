@@ -65,7 +65,7 @@ int main(int argc, char** argv) {
   std::string   boundaryTypeTopString    = args.getArgument<std::string>("boundary-condition-top", "");
   std::string   boundaryTypeRightString    = args.getArgument<std::string>("boundary-condition-right", "");
   std::string   boundaryTypeBottomString    = args.getArgument<std::string>("boundary-condition-bottom", "");
-  std::string   checkPointPath    = args.getArgument<std::string>("chekpoint-path", "");
+  std::string   checkPointPath    = args.getArgument<std::string>("checkpoint-path", "");
 
 
   BoundaryType boundaryType = stringToBoundaryType(boundaryTypeString, BoundaryType::Outflow);
@@ -73,6 +73,15 @@ int main(int argc, char** argv) {
   BoundaryType boundaryTypeRight = stringToBoundaryType(boundaryTypeRightString, boundaryType);
   BoundaryType boundaryTypeTop = stringToBoundaryType(boundaryTypeTopString, boundaryType);
   BoundaryType boundaryTypeBottom = stringToBoundaryType(boundaryTypeBottomString, boundaryType);
+
+  // optional things to check for during debugging
+#ifndef NDEBUG
+  bool checkForSomaWaveHit = false; //detect when the town of Soma is hit by the tsunami in the Tohoku 2011 scenario
+
+  RealType somaXCoordinate = -127600;
+  RealType somaYCoordinate = -54600;
+  RealType somaMinWave = 2; // minimum size of a wave to be detected in meters
+#endif
 
 
   if(checkPointPath.empty()){
@@ -137,6 +146,12 @@ int main(int argc, char** argv) {
         Tools::Logger::logger.printSimulationTime(
           simulationTime, "Simulation with dt " + std::to_string(maxTimeStep) + " at time"
         );
+
+#ifndef NDEBUG
+        if (checkForSomaWaveHit && splitBlock.checkForWave(somaXCoordinate, somaYCoordinate, somaMinWave)) {
+          std::cout << "Wave with size of at least " << somaMinWave << "m has hit Soma after " << simulationTime <<" seconds." << std::endl;
+        }
+#endif
       }
 
       Tools::Logger::logger.printOutputTime(simulationTime);
@@ -213,6 +228,11 @@ int main(int argc, char** argv) {
         Tools::Logger::logger.printSimulationTime(
           simulationTime, "Simulation with dt " + std::to_string(maxTimeStep) + " at time"
         );
+#ifndef NDEBUG
+        if (checkForSomaWaveHit && splitBlock.checkForWave(somaXCoordinate, somaYCoordinate, somaMinWave)) {
+          std::cout << "Wave with size of at least " << somaMinWave << "m has hit Soma after " << simulationTime <<" seconds." << std::endl;
+        }
+#endif
       }
 
       Tools::Logger::logger.printOutputTime(simulationTime);

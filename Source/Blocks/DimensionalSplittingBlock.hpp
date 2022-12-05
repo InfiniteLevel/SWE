@@ -103,5 +103,16 @@ namespace Blocks {
             void setBathymetryColumn(const RealType* b, int col);
 
             void initialiseScenarioFromCheckpoint(RealType offsetX, RealType offsetY, Scenarios::CheckpointScenario& scenario, const bool useMultipleBlocks);
+
+            /**
+             * Checks whether location (x, y) has a deviation in water height from the sea level. If location (x, y) is
+             * a dry cell, i.e. water height is not greater than 0 at that point, this function will instead look for
+             * nearby wet cells. It iteratively increases the distance and looks for wet cells along the x-axis, the y-axis
+             * and the diagonals, starting from the original location (x, y).
+             * @param x x-coordinate of location
+             * @param y y-coordinate of location
+             * @param minimumWaveHeight minimum deviation in water height from the sea level in meters that will successfully be registered as a wave. Default is 1 meter
+             */
+            bool checkForWave(RealType x, RealType y, RealType minimumWaveHeight=1);
     };
 } // namespace Blocks
