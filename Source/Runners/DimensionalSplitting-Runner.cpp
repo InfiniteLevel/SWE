@@ -37,7 +37,7 @@ int main(int argc, char** argv) {
   args.addOption("boundary-condition-top", 'u', "Boundary-Condition for the top wall, overrides the boundary-conditions flag's value, must be one of the following: Outflow, Wall, Inflow, Connect, Passive; Only supported for Tsunami Scenario");
   args.addOption("boundary-condition-right", 'r', "Boundary-Condition for the right wall, overrides the boundary-conditions flag's value, must be one of the following: Outflow, Wall, Inflow, Connect, Passive; Only supported for Tsunami Scenario");
   args.addOption("boundary-condition-bottom", 'g', "Boundary-Condition for the bottom wall, overrides the boundary-conditions flag's value, must be one of the following: Outflow, Wall, Inflow, Connect, Passive; Only supported for Tsunami Scenario");
-  args.addOption("chekpoint-path", 'p', "Path of the checkpoint-file the scenario should use to start, if this option is active, all others are ignored and the arguments are taken from the checkpoint file");
+  args.addOption("checkpoint-path", 'p', "Path of the checkpoint-file the scenario should use to start, if this option is active, all others are ignored and the arguments are taken from the checkpoint file");
   
 
   Tools::Args::Result ret = args.parse(argc, argv);
