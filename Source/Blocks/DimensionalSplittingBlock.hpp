@@ -64,48 +64,55 @@ namespace Blocks {
     void updateUnknowns(RealType dt);
 
             /**
-             * Sets the water height in one row. Also includes the ghost cells at the borders!
+             * @brief Sets the water height in one row. Also includes the ghost cells at the borders!
              * @param h Array containing all water heights from cell 0 to n+1
              * @param row Row
              */
             void setWaterHeightRow(const RealType* h, int row);
             /**
-             * Sets the momentum in one row. Also includes the ghost cells at the borders!
+             * @brief Sets the momentum in one row. Also includes the ghost cells at the borders!
              * @param hu Array containing all x-momentums from cell 0 to n+1
              * @param hv Array containing all y-momentums from cell 0 to n+1
              * @param row Row
              */
             void setMomentumRow(const RealType* hu, const RealType* hv, int row);
             /**
-             * Sets the bathymetry in one row. Also includes the ghost cells at the borders!
+             * @brief Sets the bathymetry in one row. Also includes the ghost cells at the borders!
              * @param h Array containing all bathymetry values from cell 0 to n+1
              * @param row Row
              */
             void setBathymetryRow(const RealType* b, int row);
             /**
-             * Sets the water height in one column. Also includes the ghost cells at the borders!
+             * @brief Sets the water height in one column. Also includes the ghost cells at the borders!
              * @param h Array containing all water heights from cell 0 to n+1
              * @param row Row
              */
             void setWaterHeightColumn(const RealType* h, int col);
             /**
-             * Sets the momentum in one column. Also includes the ghost cells at the borders!
+             * @brief Sets the momentum in one column. Also includes the ghost cells at the borders!
              * @param hu Array containing all x-momentums from cell 0 to n+1
              * @param hv Array containing all y-momentums from cell 0 to n+1
              * @param row Row
              */
             void setMomentumColumn(const RealType* hu, const RealType* hv, int col);
             /**
-             * Sets the bathymetry in one column. Also includes the ghost cells at the borders!
+             * @brief Sets the bathymetry in one column. Also includes the ghost cells at the borders!
              * @param h Array containing all bathymetry values from cell 0 to n+1
              * @param row Row
              */
             void setBathymetryColumn(const RealType* b, int col);
-
+            /**
+             * @brief A method that initialises offsetX_, offsetY_, h_, hu_, hv_, b_ and all 4 boundarytypes from the underlying scenario
+             * 
+             * @param offsetX Offset in x-Direction of Block-origin
+             * @param offsetY Offset in y-Direction of Block-origin
+             * @param scenario Underlying scenario of blocks
+             * @param useMultipleBlocks flag for multiple blocks
+             */
             void initialiseScenarioFromCheckpoint(RealType offsetX, RealType offsetY, Scenarios::CheckpointScenario& scenario, const bool useMultipleBlocks);
 
             /**
-             * Checks whether location (x, y) has a deviation in water height from the sea level. If location (x, y) is
+             * @brief Checks whether location (x, y) has a deviation in water height from the sea level. If location (x, y) is
              * a dry cell, i.e. water height is not greater than 0 at that point, this function will instead look for
              * nearby wet cells. It iteratively increases the distance and looks for wet cells along the x-axis, the y-axis
              * and the diagonals, starting from the original location (x, y).

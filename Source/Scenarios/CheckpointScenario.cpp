@@ -10,9 +10,7 @@ Scenarios::CheckpointScenario::CheckpointScenario(std::string &filename):
     filename_(filename),
     simulationEndTime_(fetchSimulationEndTime()),
     nx_(getAttributeSize(filename_, "x")),
-    //currentCheckpoints_(calculateCurrentCheckpoints()), //not necessary, costs performance?
     ny_(getAttributeSize(filename_, "y")),
-    //maybe won't give an appropriate result, as time may be specified as unlimited, solution: add global attribute current number of timesteps, might be the same as currentCheckpoints
     nTime_(getAttributeSize(filename_, "time")),
     totalCheckpoints_(fetchTotalCheckpoints()),
     currentTime_(getLastValue(filename_, "time")),

@@ -19,31 +19,114 @@ namespace Scenarios {
     CheckpointScenario(std::string &filename);
     ~CheckpointScenario() override = default;
     
+    /**
+     * @brief Get the water height
+     * 
+     * @param x x-Coordinate 
+     * @param y y-Coordinate
+     * @return RealType water height
+     */
     RealType getWaterHeight(RealType x, RealType y) const override;
+
+    /**
+     * @brief Get the bathymetry
+     * 
+     * @param x x-Coordinate
+     * @param y y-Coordinate
+     * @return RealType bathymetry
+     */
     RealType getBathymetry(RealType x, RealType y) const override;
+
+    /**
+     * @brief Get the momentum in x-direction
+     * 
+     * @param x x-Coordinate
+     * @param y y-Coordinate
+     * @return RealType momentum
+     */
     RealType getHu(RealType x, RealType y) const;
+
+    /**
+     * @brief Get the momentum in y-direction
+     * 
+     * @param x x-Coordinate
+     * @param y y-Coordinate
+     * @return RealType momentum
+     */
     RealType getHv(RealType x, RealType y) const;
 
-
+    /**
+     * @brief Get the end simulation-time
+     * 
+     * @return double end simulation-time
+     */
     double getEndSimulationTime() const override;
 
+    /**
+     * @brief Get the Boundary Type object
+     * 
+     * @param edge 
+     * @return BoundaryType according boundary type
+     */
     BoundaryType getBoundaryType(BoundaryEdge edge) const override;
+    
+    /**
+     * @brief Get the Boundary Pos object
+     * 
+     * @param edge 
+     * @return RealType coordinate (for a left/right edge) or ordinate (for a top/bottom edge) of the edge
+     */
     RealType     getBoundaryPos(BoundaryEdge edge) const override;
 
-
+    /**
+     * @brief Get the total number of checkpoints for this scenario
+     * 
+     * @return int total number of checkpoints
+     */
     int getTotalCheckpoints() const;
 
+    /**
+     * @brief Get the current simulation time for this scenario
+     * 
+     * @return double current simulation time
+     */
     double getCurrentTime() const;
 
+    /**
+     * @brief Get the current timestep
+     * 
+     * @return int number of timesteps that are already calculated and contained in the checkpoint file
+     */
     int getCurrentTimestep() const;
 
+    /**
+     * @brief Get the cell size in x direction
+     * 
+     * @return RealType cell size in x direction
+     */
     RealType getCellSizeX() const;
 
+    /**
+     * @brief Get the cell size in y direction
+     * 
+     * @return RealType cell size in y direction
+     */
     RealType getCellSizeY() const;
 
+    /**
+     * @brief Get the number of cells in x direction
+     * 
+     * @return RealType number of cells in x direction
+     */
     int getNumberOfCellsX() const;
 
+    /**
+     * @brief Get the number of cells in y direction
+     * 
+     * @return RealType number of cells in y direction
+     */
     int getNumberOfCellsY() const;
+
   private:
     std::string filename_;
     double simulationEndTime_;
@@ -66,30 +149,30 @@ namespace Scenarios {
     BoundaryType boundaryTypeBottom_;
 
     /**
-     * Gets the lower bound of an attribute. The first value is not considered to be the lower bound; it is rather assumed
+     * @brief Gets the lower bound of an attribute. The first value is not considered to be the lower bound; it is rather assumed
      * the first value is equal to lower bound - 0.5 delta, since that's how instances of Block classes calculate them.
      */
     static RealType getLowerBound(const std::string& filename, const std::string& attribute);
     /**
-     * Gets the upper bound of an attribute. The last value is not considered to be the upper bound; it is rather assumed
+     * @brief Gets the upper bound of an attribute. The last value is not considered to be the upper bound; it is rather assumed
      * the last value is equal to upper bound - 0.5 delta, since that's how instances of Block classes calculate them.
      */
     RealType        getUpperBound(const std::string& filename, const std::string& attribute);
 
     /**
-     * Reads the content of the checkpoint file and stores the values in the according places
+     * @brief Reads the content of the checkpoint file and stores the values in the according places
      */
     void initializeValuesFromFile();
 
     /**
-    * @brief @brief read global attribute simulation-endtime from filepath and return its value as double
+    * @brief read global attribute simulation-endtime from filepath and return its value as double
     * 
     * @return double simulationEndTime
     */
     double fetchSimulationEndTime();
 
     /**
-    * @brief @brief read global attribute total-checkpoints from filepath and return its value as double
+    * @brief read global attribute total-checkpoints from filepath and return its value as double
     *
     * @return double simulationEndTime
      */
