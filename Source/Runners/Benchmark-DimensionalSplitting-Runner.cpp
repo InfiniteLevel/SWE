@@ -1,0 +1,180 @@
+#include <cstring>
+#include <fenv.h>
+
+#include "Blocks/DimensionalSplittingBlock.hpp"
+#include "Scenarios/BathymetryDamBreakScenario.hpp"
+#include "Scenarios/RadialDamBreakScenario.hpp"
+#include "Scenarios/ArtificialTsunamiScenario.hpp"
+#include "Scenarios/TsunamiScenario.hpp"
+#include "Scenarios/CheckpointScenario.hpp"
+#include "Tools/Args.hpp"
+#include "Tools/Logger.hpp"
+#include "Tools/RealType.hpp"
+#include "Writers/VTKWriter.hpp"
+#include "Writers/NetCDFWriter.hpp"
+#include "Writers/Writer.hpp"
+#include "BoundaryType.hpp"
+#include <chrono>
+
+constexpr int SYNC_EVERY = 0;
+
+int main(int argc, char** argv) {
+  // Triggers signals on floating point errors, i.e. prohibits quiet NaNs and alike.
+  feenableexcept(FE_DIVBYZERO | FE_INVALID | FE_OVERFLOW);
+
+  Tools::Logger::logger.printWelcomeMessage();
+  std::cout << "Using Benchmark-Mode: no file I/O or console outputs during time-measurement.\n";
+
+
+  // Parse command line parameters
+  Tools::Args args;
+  args.addOption("grid-size-x", 'x', "Number of cells in x direction");
+  args.addOption("grid-size-y", 'y', "Number of cells in y direction");
+  args.addOption("bathymetry", 'b', "Path to the .nc file containing bathymetry values for custom scenario");
+  args.addOption("displacement", 'd', "Path to the .nc file containing displacement values for custom scenario");
+  args.addOption("output-basepath", 'o', "Output base file name");
+  args.addOption("number-of-checkpoints", 'n', "Number of checkpoints to write output files");
+  args.addOption("simulation-endtime", 't', "Time in seconds the simulation includes");
+  args.addOption("boundary-conditions", 'c', "Boundary-Conditions for the edges of the scenario, must be one of the following: Outflow, Wall, Inflow, Connect, Passive; Only supported for Tsunami Scenario");
+  args.addOption("boundary-condition-left", 'l', "Boundary-Condition for the left wall, overrides the boundary-conditions flag's value, must be one of the following: Outflow, Wall, Inflow, Connect, Passive; Only supported for Tsunami Scenario");
+  args.addOption("boundary-condition-top", 'u', "Boundary-Condition for the top wall, overrides the boundary-conditions flag's value, must be one of the following: Outflow, Wall, Inflow, Connect, Passive; Only supported for Tsunami Scenario");
+  args.addOption("boundary-condition-right", 'r', "Boundary-Condition for the right wall, overrides the boundary-conditions flag's value, must be one of the following: Outflow, Wall, Inflow, Connect, Passive; Only supported for Tsunami Scenario");
+  args.addOption("boundary-condition-bottom", 'g', "Boundary-Condition for the bottom wall, overrides the boundary-conditions flag's value, must be one of the following: Outflow, Wall, Inflow, Connect, Passive; Only supported for Tsunami Scenario");
+  args.addOption("checkpoint-path", 'p', "Path of the checkpoint-file the scenario should use to start, if this option is active, all others are ignored and the arguments are taken from the checkpoint file");
+  
+
+  Tools::Args::Result ret = args.parse(argc, argv);
+
+  switch (ret) {
+  case Tools::Args::Result::Error:
+    return EXIT_FAILURE;
+  case Tools::Args::Result::Help:
+    return EXIT_SUCCESS;
+  default:
+    break;
+  }
+
+  int         numberOfGridCellsX  = args.getArgument<int>("grid-size-x", 16);
+  int         numberOfGridCellsY  = args.getArgument<int>("grid-size-y", 16);
+  std::string baseName            = args.getArgument<std::string>("output-basepath", "SWE");
+  std::string bathymetry          = args.getArgument<std::string>("bathymetry", "");
+  std::string displacement        = args.getArgument<std::string>("displacement", "");
+  int         numberOfCheckPoints = args.getArgument<int>(
+    "number-of-checkpoints", 20
+  ); //! Number of checkpoints for visualization (at each checkpoint in time, an output file is written).
+  double        simulationEndTime  = args.getArgument<double>("simulation-endtime", 15);
+  std::string   boundaryTypeString  = args.getArgument<std::string>("boundary-conditions", "Outflow");
+  std::string   boundaryTypeLeftString    = args.getArgument<std::string>("boundary-condition-left", "");
+  std::string   boundaryTypeTopString    = args.getArgument<std::string>("boundary-condition-top", "");
+  std::string   boundaryTypeRightString    = args.getArgument<std::string>("boundary-condition-right", "");
+  std::string   boundaryTypeBottomString    = args.getArgument<std::string>("boundary-condition-bottom", "");
+  std::string   checkPointPath    = args.getArgument<std::string>("checkpoint-path", "");
+
+
+  BoundaryType boundaryType = stringToBoundaryType(boundaryTypeString, BoundaryType::Outflow);
+  BoundaryType boundaryTypeLeft = stringToBoundaryType(boundaryTypeLeftString, boundaryType);
+  BoundaryType boundaryTypeRight = stringToBoundaryType(boundaryTypeRightString, boundaryType);
+  BoundaryType boundaryTypeTop = stringToBoundaryType(boundaryTypeTopString, boundaryType);
+  BoundaryType boundaryTypeBottom = stringToBoundaryType(boundaryTypeBottomString, boundaryType);
+
+
+  if(checkPointPath.empty()){
+    // Scenario
+    Scenarios::TsunamiScenario scenario = Scenarios::TsunamiScenario{bathymetry, displacement, simulationEndTime, boundaryTypeLeft, boundaryTypeTop, boundaryTypeRight, boundaryTypeBottom};
+
+    // Compute the size of a single cell
+    RealType cellSizeX = (scenario.getBoundaryPos(BoundaryEdge::Right) - scenario.getBoundaryPos(BoundaryEdge::Left))
+                        / numberOfGridCellsX;
+    RealType cellSizeY = (scenario.getBoundaryPos(BoundaryEdge::Top) - scenario.getBoundaryPos(BoundaryEdge::Bottom))
+                        / numberOfGridCellsY;
+
+    auto splitBlock = Blocks::DimensionalSplitting(numberOfGridCellsX, numberOfGridCellsY, cellSizeX, cellSizeY);
+
+    RealType originX = scenario.getBoundaryPos(BoundaryEdge::Left);
+    RealType originY = scenario.getBoundaryPos(BoundaryEdge::Bottom);
+    splitBlock.initialiseScenario(originX, originY, scenario, false);
+
+    // Get the final simulation time from the scenario
+    double endSimulationTime = scenario.getEndSimulationTime();
+
+    // Checkpoints when output files are written
+    double* checkPoints = new double[numberOfCheckPoints + 1];
+
+    // Compute the checkpoints in time
+    for (int cp = 0; cp <= numberOfCheckPoints; cp++) {
+      checkPoints[cp] = cp * (endSimulationTime / numberOfCheckPoints);
+    }
+    
+    double simulationTime = 0.0;
+    int sync_counter = 0;
+    Tools::Logger::logger.printStartMessage("Everything is set up, starting the simulation and time-measurement.");
+    auto beginTime = std::chrono::high_resolution_clock().now();
+
+    // Loop over checkpoints
+    for (int cp = 1; cp <= numberOfCheckPoints; cp++) {
+      while (simulationTime < checkPoints[cp]) {
+        splitBlock.setGhostLayer();
+        splitBlock.computeNumericalFluxes();
+
+        RealType maxTimeStep = splitBlock.getMaxTimeStep();
+        splitBlock.updateUnknowns(maxTimeStep);
+        simulationTime += maxTimeStep;
+      }
+    }
+    auto endTime = std::chrono::high_resolution_clock().now();
+    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime-beginTime);
+    std::cout << "The simulation took " << duration.count() << "ms to complete.\n";
+
+    delete[] checkPoints;
+  }else{
+    //Scenario
+    Scenarios::CheckpointScenario scenario = Scenarios::CheckpointScenario{checkPointPath};
+    // Compute the size of a single cell
+    RealType cellSizeX = scenario.getCellSizeX();
+    RealType cellSizeY = scenario.getCellSizeY();
+    numberOfGridCellsX = scenario.getNumberOfCellsX();
+    numberOfGridCellsY = scenario.getNumberOfCellsY();
+
+    auto splitBlock = Blocks::DimensionalSplitting(numberOfGridCellsX, numberOfGridCellsY, cellSizeX, cellSizeY);
+    RealType originX = scenario.getBoundaryPos(BoundaryEdge::Left);
+    RealType originY = scenario.getBoundaryPos(BoundaryEdge::Bottom);
+    splitBlock.initialiseScenarioFromCheckpoint(originX, originY, scenario, false);
+
+    // Get the final simulation time from the scenario
+    double endSimulationTime = scenario.getEndSimulationTime();
+
+
+    // Checkpoints when output files are written
+    double* checkPoints = new double[scenario.getTotalCheckpoints()];
+
+    numberOfCheckPoints = scenario.getTotalCheckpoints() - 1;
+    // Compute the checkpoints in time
+    for (int cp = 0; cp <= numberOfCheckPoints; cp++) {
+      checkPoints[cp] = cp * (endSimulationTime / numberOfCheckPoints);
+    }
+    double simulationTime = scenario.getCurrentTime();
+    int sync_counter = 0;
+    // Loop over checkpoints
+    int cp{scenario.getCurrentTimestep()}; //maybe -1
+    numberOfCheckPoints = scenario.getTotalCheckpoints();
+
+    Tools::Logger::logger.printStartMessage("Everything is set up, starting the simulation and time-measurement.");
+    auto beginTime = std::chrono::high_resolution_clock().now();
+    for (; cp <= numberOfCheckPoints; cp++) {
+      while (simulationTime < checkPoints[cp]) {
+        splitBlock.setGhostLayer();
+        splitBlock.computeNumericalFluxes();
+
+        RealType maxTimeStep = splitBlock.getMaxTimeStep();
+        splitBlock.updateUnknowns(maxTimeStep);
+        simulationTime += maxTimeStep;
+      }
+    }
+    auto endTime = std::chrono::high_resolution_clock().now();
+    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(endTime-beginTime);
+    std::cout << "The simulation took " << duration.count() << "ms to complete.\n";
+
+    delete[] checkPoints;
+  }
+  return EXIT_SUCCESS;
+}
