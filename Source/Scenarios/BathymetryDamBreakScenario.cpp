@@ -38,7 +38,7 @@ RealType Scenarios::BathymetryDamBreakScenario::getBathymetry([[maybe_unused]] R
   return RealType((std::sqrt((x - 500.0) * (x - 500.0) + (y - 500.0) * (y - 500.0)) < 50.0) ? -255.0 : -260.0);
 }
 
-double Scenarios::BathymetryDamBreakScenario::getEndSimulationTime() const { return double(200); }
+double Scenarios::BathymetryDamBreakScenario::getEndSimulationTime() const { return double(15); }
 
 BoundaryType Scenarios::BathymetryDamBreakScenario::getBoundaryType([[maybe_unused]] BoundaryEdge edge) const {
   return BoundaryType::Outflow;
