@@ -86,8 +86,8 @@ int main(int argc, char** argv) {
 
   if(checkPointPath.empty()){
     // Scenario
-    Scenarios::TsunamiScenario scenario = Scenarios::TsunamiScenario{bathymetry, displacement, simulationEndTime, boundaryTypeLeft, boundaryTypeTop, boundaryTypeRight, boundaryTypeBottom};
-
+    //Scenarios::TsunamiScenario scenario = Scenarios::TsunamiScenario{bathymetry, displacement, simulationEndTime, boundaryTypeLeft, boundaryTypeTop, boundaryTypeRight, boundaryTypeBottom};
+    Scenarios::RadialDamBreakScenario scenario = Scenarios::RadialDamBreakScenario{};
     // Compute the size of a single cell
     RealType cellSizeX = (scenario.getBoundaryPos(BoundaryEdge::Right) - scenario.getBoundaryPos(BoundaryEdge::Left))
                         / numberOfGridCellsX;
