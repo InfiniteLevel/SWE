@@ -31,6 +31,7 @@
 #ifdef ENABLE_NETCDF
 
 #include <cassert>
+#include <cmath>
 #include <cstring>
 #include <iostream>
 #include <string>
@@ -80,9 +81,13 @@ Writers::NetCDFWriter::NetCDFWriter(
   RealType                        dY,
   RealType                        originX,
   RealType                        originY,
+  unsigned int                    scaler,
   unsigned int                    flush
 ):
-  Writer(baseName + ".nc", bathymetry, boundarySize, nX, nY),
+  Writer(baseName + ".nc", bathymetry, boundarySize, int(ceil(RealType(nX)/RealType(scaler))), int(ceil(RealType(nY)/RealType(scaler)))),
+  computationNX_(nX),
+  computationNY_(nY),
+  scaler_(scaler),
   flush_(flush) {
   int status = -1;
 
@@ -98,19 +103,25 @@ Writers::NetCDFWriter::NetCDFWriter(
 #ifndef NDEBUG
   std::cout << "   *** Writers::NetCDFWriter::NetCDFWriter" << std::endl;
   std::cout << "     created/replaced: " << fileName_ << std::endl;
-  std::cout << "     dimensions(nx, ny): " << nX << ", " << nY << std::endl;
-  std::cout << "     cell width(dx, dy): " << dX << ", " << dY << std::endl;
+  std::cout << "     computational dimensions(nx, ny): " << nX << ", " << nY << std::endl;
+  std::cout << "     computational cell width(dx, dy): " << dX << ", " << dY << std::endl;
+  if (scaler_ != 1) {
+    std::cout << "     output downscaled by a factor of " << scaler << std::endl;
+    std::cout << "     output dimensions(nx, ny): " << nX_ << ", " << nY_ << std::endl;
+  }
   std::cout << "     origin(x, y): " << originX << ", " << originY << std::endl;
 #endif
 
   // Dimensions
-  int l_timeDim, l_xDim, l_yDim;
+  int l_timeDim, l_xDim, l_yDim, l_computationXDim, l_computationYDim;
   nc_def_dim(dataFile_, "time", NC_UNLIMITED, &l_timeDim);
-  nc_def_dim(dataFile_, "x", nX, &l_xDim);
-  nc_def_dim(dataFile_, "y", nY, &l_yDim);
+  nc_def_dim(dataFile_, "x", nX_, &l_xDim);
+  nc_def_dim(dataFile_, "y", nY_, &l_yDim);
+  nc_def_dim(dataFile_, "computationX", computationNX_, &l_computationXDim);
+  nc_def_dim(dataFile_, "computationY", computationNY_, &l_computationYDim);
 
   // Variables (TODO: add rest of CF-1.5)
-  int l_xVar, l_yVar;
+  int l_xVar, l_yVar, l_computationXVar, l_computationYVar;
 
   nc_def_var(dataFile_, "time", NC_FLOAT, 1, &l_timeDim, &timeVar_);
   ncPutAttText(timeVar_, "long_name", "Time");
@@ -123,10 +134,12 @@ Writers::NetCDFWriter::NetCDFWriter(
 
   // Variables, fastest changing index is on the right (C syntax), will be mirrored by the library
   int dims[] = {l_timeDim, l_yDim, l_xDim};
+  int computationDims[] = {l_computationYDim, l_computationXDim};
   nc_def_var(dataFile_, "h", NC_FLOAT, 3, dims, &hVar_);
   nc_def_var(dataFile_, "hu", NC_FLOAT, 3, dims, &huVar_);
   nc_def_var(dataFile_, "hv", NC_FLOAT, 3, dims, &hvVar_);
   nc_def_var(dataFile_, "b", NC_FLOAT, 2, &dims[1], &bVar_);
+  nc_def_var(dataFile_, "computation_b", NC_FLOAT, 2, computationDims, &computationBVar_);
 
   // Set attributes to match CF-1.5 convention
   ncPutAttText(NC_GLOBAL, "Conventions", "CF-1.5");
@@ -145,17 +158,19 @@ Writers::NetCDFWriter::NetCDFWriter(
     "SWE is free software and licensed under the GNU General Public License. Remark: In general this does not hold for "
     "the used input data."
   );
+  dX = dX * scaler_;
+  dY = dY * scaler_;
 
   // Setup grid size
   float gridPosition = originX + (float).5 * dX;
-  for (size_t i = 0; i < nX; i++) {
+  for (size_t i = 0; i < nX_; i++) {
     nc_put_var1_float(dataFile_, l_xVar, &i, &gridPosition);
 
     gridPosition += dX;
   }
 
   gridPosition = originY + (float).5 * dY;
-  for (size_t j = 0; j < nY; j++) {
+  for (size_t j = 0; j < nY_; j++) {
     nc_put_var1_float(dataFile_, l_yVar, &j, &gridPosition);
 
     gridPosition += dY;
@@ -254,13 +269,15 @@ void Writers::NetCDFWriter::writeVarTimeDependent(const Tools::Float2D<RealType>
   }
 }
 
-void Writers::NetCDFWriter::writeVarTimeIndependent(const Tools::Float2D<RealType>& matrix, int ncVariable) {
+void Writers::NetCDFWriter::writeVarTimeIndependent(const Tools::Float2D<RealType>& matrix, int ncVariable, bool downscaled) {
   // Write column wise, necessary to get rid of the boundary
   // Storage in Float2D is column wise
   // Read carefully, the dimensions are confusing
+  int xLimit = downscaled ? nX_ : computationNX_;
+  int yLimit = downscaled ? nY_ : computationNY_;
   std::size_t start[] = {0, 0};
-  std::size_t count[] = {static_cast<std::size_t>(nY_), 1};
-  for (unsigned int col = 0; col < nX_; col++) {
+  std::size_t count[] = {static_cast<std::size_t>(yLimit), 1};
+  for (unsigned int col = 0; col < xLimit; col++) {
     start[1] = col; // Select column (dim "x")
     nc_put_vara_double(
       dataFile_,
@@ -272,25 +289,69 @@ void Writers::NetCDFWriter::writeVarTimeIndependent(const Tools::Float2D<RealTyp
   }
 }
 
+void Writers::NetCDFWriter::downscaleMatrix(const Tools::Float2D<RealType>& inputMatrix, Tools::Float2D<RealType>& outputMatrix) {
+  for (unsigned int x = 0; x < nX_; x++) {
+    for (unsigned int y = 0; y < nY_; y++) {
+
+      RealType averageValue = 0;
+      unsigned int numberOfValues = 0;
+      for (unsigned int i = 1; i <= scaler_; i++) {
+        for (unsigned int j = 1; j <= scaler_; j++) {
+          // at the edges, we might have fewer values than scaler_^2 since there may be rounding errors
+          if (x * scaler_ + i <= computationNX_ && y * scaler_ + j <= computationNY_) {
+           averageValue += inputMatrix[x * scaler_ + i][y * scaler_ + j];
+           numberOfValues++;
+          }
+        }
+      }
+      averageValue /= numberOfValues;
+
+      outputMatrix[x+1][y+1] = averageValue;
+    }
+  }
+}
+
 void Writers::NetCDFWriter::writeTimeStep(
   const Tools::Float2D<RealType>& h, const Tools::Float2D<RealType>& hu, const Tools::Float2D<RealType>& hv, double time
 ) {
+  Tools::Float2D<RealType> downscaledMatrix(nX_ + 2, nY_ + 2); //only used if downscaling is utilized
+
   if (timeStep_ == 0) {
-    // Write bathymetry
-    writeVarTimeIndependent(bathymetry_, bVar_);
+    // Write the bathymetry in computational dimensions and in downscaled dimensions if applicable
+      writeVarTimeIndependent(bathymetry_, computationBVar_, false);
+      if (scaler_ > 1) {
+        downscaleMatrix(bathymetry_, downscaledMatrix);
+        writeVarTimeIndependent(downscaledMatrix, bVar_, true);
+      } else {
+        writeVarTimeIndependent(bathymetry_, bVar_, false);
+      }
   }
   // Write time
   std::size_t timeStep = timeStep_;
   nc_put_var1_double(dataFile_, timeVar_, &timeStep, &time);
 
-  // Write water height
-  writeVarTimeDependent(h, hVar_);
+  if (scaler_ > 1) {
+    // Write water height
+    downscaleMatrix(h, downscaledMatrix);
+    writeVarTimeDependent(downscaledMatrix, hVar_);
 
-  // Write momentum in x-direction
-  writeVarTimeDependent(hu, huVar_);
+    // Write momentum in x-direction
+    downscaleMatrix(hu, downscaledMatrix);
+    writeVarTimeDependent(downscaledMatrix, huVar_);
 
-  // Write momentum in y-direction
-  writeVarTimeDependent(hv, hvVar_);
+    // Write momentum in y-direction
+    downscaleMatrix(hv, downscaledMatrix);
+    writeVarTimeDependent(downscaledMatrix, hvVar_);
+  } else {
+    // Write water height
+    writeVarTimeDependent(h, hVar_);
+
+    // Write momentum in x-direction
+    writeVarTimeDependent(hu, huVar_);
+
+    // Write momentum in y-direction
+    writeVarTimeDependent(hv, hvVar_);
+  }
 
   // Increment timeStep for next call
   timeStep_++;
@@ -308,6 +369,7 @@ void Writers::NetCDFWriter::writeCheckpointVariablesStatic(BoundaryType left, Bo
   std::string simulationEndTimeString = std::to_string(simulationEndTime);
   ncPutAttText(NC_GLOBAL, "total-checkpoints", totalCheckpointsString.c_str());
   ncPutAttText(NC_GLOBAL, "simulation-endtime", simulationEndTimeString.c_str());
+  ncPutAttText(NC_GLOBAL, "scaler", std::to_string(scaler_).c_str());
 }
 
 /*void Writers::NetCDFWriter::writeCurrentCheckpoints(int currentCheckpoints){

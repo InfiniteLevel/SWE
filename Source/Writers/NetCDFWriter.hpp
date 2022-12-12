@@ -40,7 +40,8 @@ namespace Writers {
   private:
     int dataFile_;
 
-    int timeVar_, hVar_, huVar_, hvVar_, bVar_;
+    int timeVar_, hVar_, huVar_, hvVar_, bVar_, computationBVar_, computationNX_, computationNY_;
+    unsigned int scaler_;
 
     /** Flush after every x write operation? */
     unsigned int flush_;
@@ -70,8 +71,10 @@ namespace Writers {
      * @param matrix array which contains time independent data.
      * @param boundarySize size of the boundaries.
      * @param ncVariable time independent netCDF-variable to which the output is written to.
+     * @param downscaled If true, it will write data only up to the border values specified by the scaler attribute of
+     * NetCDFWriter, otherwise it will write for the whole computational domain
      */
-    void writeVarTimeIndependent(const Tools::Float2D<RealType>& matrix, int ncVariable);
+    void writeVarTimeIndependent(const Tools::Float2D<RealType>& matrix, int ncVariable, bool downscaled = true);
 
     /**
      * This is a small wrapper for `nc_put_att_text` which automatically sets the length.
@@ -79,6 +82,14 @@ namespace Writers {
     void ncPutAttText(int varid, const char* name, const char* value);
 
     std::string boundaryTypeToString(BoundaryType boundaryType);
+
+    /**
+     * Divides the inputMatrix into squares of size scale-factor * scale-factor and averages the values in each square
+     * @param inputMatrix An input matrix with dimensions computational nX + 2 times computational nY + 2
+     * @param outputMatrix A scaled down output matrix with dimensions scaled nX + 2 times scaled nY + 2
+     */
+    void downscaleMatrix(const Tools::Float2D<RealType>& inputMatrix, Tools::Float2D<RealType>& outputMatrix);
+
 
   public:
     NetCDFWriter(
@@ -91,6 +102,7 @@ namespace Writers {
       RealType                        dY,
       RealType                        originX = 0.,
       RealType                        originY = 0.,
+      unsigned int                    scaler = 1,
       unsigned int                    flush   = 0
     );
     /**

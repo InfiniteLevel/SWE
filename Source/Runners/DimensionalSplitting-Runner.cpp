@@ -38,6 +38,7 @@ int main(int argc, char** argv) {
   args.addOption("boundary-condition-right", 'r', "Boundary-Condition for the right wall, overrides the boundary-conditions flag's value, must be one of the following: Outflow, Wall, Inflow, Connect, Passive; Only supported for Tsunami Scenario");
   args.addOption("boundary-condition-bottom", 'g', "Boundary-Condition for the bottom wall, overrides the boundary-conditions flag's value, must be one of the following: Outflow, Wall, Inflow, Connect, Passive; Only supported for Tsunami Scenario");
   args.addOption("checkpoint-path", 'p', "Path of the checkpoint-file the scenario should use to start, if this option is active, all others are ignored and the arguments are taken from the checkpoint file");
+  args.addOption("scaler", 's', "Downscales the dimensions of the output file while computing with the specified number of x and y cells");
   
 
   Tools::Args::Result ret = args.parse(argc, argv);
@@ -66,6 +67,7 @@ int main(int argc, char** argv) {
   std::string   boundaryTypeRightString    = args.getArgument<std::string>("boundary-condition-right", "");
   std::string   boundaryTypeBottomString    = args.getArgument<std::string>("boundary-condition-bottom", "");
   std::string   checkPointPath    = args.getArgument<std::string>("checkpoint-path", "");
+  int           scaler = args.getArgument<int>("scaler", 1);
 
 
   BoundaryType boundaryType = stringToBoundaryType(boundaryTypeString, BoundaryType::Outflow);
@@ -121,6 +123,7 @@ int main(int argc, char** argv) {
       cellSizeY,
       originX,
       originY,
+      scaler,
       0);
 
     Tools::Logger::logger.printStartMessage();
