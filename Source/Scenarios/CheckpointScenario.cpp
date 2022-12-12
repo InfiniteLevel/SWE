@@ -9,8 +9,10 @@ Scenarios::CheckpointScenario::CheckpointScenario(std::string &filename):
     Scenario(),
     filename_(filename),
     simulationEndTime_(fetchSimulationEndTime()),
-    nx_(getAttributeSize(filename_, "x")),
-    ny_(getAttributeSize(filename_, "y")),
+    nx_(std::stoi(getAttribute(filename_, "computation-nX"))),
+    ny_(std::stoi(getAttribute(filename_, "computation-nY"))),
+    dx_(std::stod(getAttribute(filename_, "computation-dX"))),
+    dy_(std::stod(getAttribute(filename_, "computation-dY"))),
     nTime_(getAttributeSize(filename_, "time")),
     totalCheckpoints_(fetchTotalCheckpoints()),
     currentTime_(getLastValue(filename_, "time")),
@@ -19,12 +21,10 @@ Scenarios::CheckpointScenario::CheckpointScenario(std::string &filename):
     hu_(nx_, ny_),
     hv_(nx_, ny_),
     boundaries_{
-    getLowerBound(filename_, "x"),
-    getUpperBound(filename_, "x"),
-    getLowerBound(filename_, "y"),
-    getUpperBound(filename_, "y")},
-    dx_(calculateDelta(filename_, "x")),
-    dy_(calculateDelta(filename_, "y")),
+    std::stod(getAttribute(filename_, "originX")),
+    std::stod(getAttribute(filename_, "originX")) + nx_ * dx_,
+    std::stod(getAttribute(filename_, "originY")),
+    std::stod(getAttribute(filename_, "originY")) + ny_ * dy_},
     boundaryTypeLeft_(stringToBoundaryType(getAttribute(filename_, "left-boundary"), BoundaryType::Outflow)),
     boundaryTypeTop_(stringToBoundaryType(getAttribute(filename_, "top-boundary"), BoundaryType::Outflow)),
     boundaryTypeRight_(stringToBoundaryType(getAttribute(filename_, "right-boundary"), BoundaryType::Outflow)),
@@ -127,11 +127,12 @@ RealType Scenarios::CheckpointScenario::getBoundaryPos(BoundaryEdge edge) const 
 
 void Scenarios::CheckpointScenario::initializeValuesFromFile() {
   NcFile bathymetryFile(filename_, NcFile::read);
-  NcVar h = bathymetryFile.getVar("h");
-  NcVar hu = bathymetryFile.getVar("hu");
-  NcVar hv = bathymetryFile.getVar("hv");
-  NcVar b = bathymetryFile.getVar("b");
+  NcVar h = bathymetryFile.getVar("computation_h");
+  NcVar hu = bathymetryFile.getVar("computation_hu");
+  NcVar hv = bathymetryFile.getVar("computation_hv");
+  NcVar b = bathymetryFile.getVar("computation_b");
   //???? Not sure tho
+  /**
   assert(int(h.getDim(2).getSize()) == nx_);
   assert(int(h.getDim(1).getSize()) == ny_);
   assert(int(hu.getDim(2).getSize()) == nx_);
@@ -139,7 +140,7 @@ void Scenarios::CheckpointScenario::initializeValuesFromFile() {
   assert(int(hv.getDim(2).getSize()) == nx_);
   assert(int(hv.getDim(1).getSize()) == ny_);
   assert(int(b.getDim(1).getSize()) == nx_);
-  assert(int(b.getDim(0).getSize()) == ny_);
+  assert(int(b.getDim(0).getSize()) == ny_);*/
 
   // Initialization of bathymetry values in b_
   for (int j = 0; j < ny_; j++) {
@@ -153,7 +154,7 @@ void Scenarios::CheckpointScenario::initializeValuesFromFile() {
   for (int j = 0; j < ny_; j++) {
     for (int i = 0; i < nx_; i++) {
       RealType tem;
-      h.getVar(std::vector<size_t>{static_cast<unsigned long>(nTime_-1), static_cast<unsigned long>(j), static_cast<unsigned long>(i)}, &tem);
+      h.getVar(std::vector<size_t>{static_cast<unsigned long>(j), static_cast<unsigned long>(i)}, &tem);
       h_[i][j] = tem;
     }
   }
@@ -161,7 +162,7 @@ void Scenarios::CheckpointScenario::initializeValuesFromFile() {
   for (int j = 0; j < ny_; j++) {
     for (int i = 0; i < nx_; i++) {
       RealType tem;
-      hu.getVar(std::vector<size_t>{static_cast<unsigned long>(nTime_-1), static_cast<unsigned long>(j), static_cast<unsigned long>(i)}, &tem);
+      hu.getVar(std::vector<size_t>{static_cast<unsigned long>(j), static_cast<unsigned long>(i)}, &tem);
       hu_[i][j] = tem;
     }
   }
@@ -169,37 +170,12 @@ void Scenarios::CheckpointScenario::initializeValuesFromFile() {
   for (int j = 0; j < ny_; j++) {
     for (int i = 0; i < nx_; i++) {
       RealType tem;
-      hv.getVar(std::vector<size_t>{static_cast<unsigned long>(nTime_-1), static_cast<unsigned long>(j), static_cast<unsigned long>(i)}, &tem);
+      hv.getVar(std::vector<size_t>{static_cast<unsigned long>(j), static_cast<unsigned long>(i)}, &tem);
       hv_[i][j] = tem;
     }
   }
 }
 
-RealType Scenarios::CheckpointScenario::getLowerBound(const std::string& filename, const std::string& attribute) {
-    NcFile file(filename, NcFile::read);
-    NcVar attr = file.getVar(attribute);
-    RealType res;
-    attr.getVar(std::vector<size_t>{0}, &res);
-    return res - 0.5 * calculateDelta(filename, attribute);
-}
-
-RealType Scenarios::CheckpointScenario::getUpperBound(const std::string& filename, const std::string& attribute) {
-  NcFile file(filename, NcFile::read);
-  NcVar attr = file.getVar(attribute);
-  size_t maxIndex = attr.getDim(0).getSize() - 1;
-  RealType res;
-  attr.getVar(std::vector<size_t>{maxIndex}, &res);
-  return res + calculateDelta(filename, attribute) * 0.5;
-}
-
-RealType Scenarios::CheckpointScenario::calculateDelta(std::string filename, std::string attributeName) {
-  NcFile file(filename, NcFile::read);
-  NcVar attr = file.getVar(attributeName);
-  RealType val_1, val_2;
-  attr.getVar(std::vector<size_t>{0}, &val_1);
-  attr.getVar(std::vector<size_t>{1}, &val_2);
-  return val_2 - val_1;
-}
 
 
 /*int Scenarios::CheckpointScenario::calculateCurrentCheckpoints(){

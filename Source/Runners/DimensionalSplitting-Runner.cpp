@@ -67,7 +67,7 @@ int main(int argc, char** argv) {
   std::string   boundaryTypeRightString    = args.getArgument<std::string>("boundary-condition-right", "");
   std::string   boundaryTypeBottomString    = args.getArgument<std::string>("boundary-condition-bottom", "");
   std::string   checkPointPath    = args.getArgument<std::string>("checkpoint-path", "");
-  int           scaler = args.getArgument<int>("scaler", 1);
+  unsigned int  scaler = args.getArgument<unsigned int>("scaler", 1);
 
 
   BoundaryType boundaryType = stringToBoundaryType(boundaryTypeString, BoundaryType::Outflow);
@@ -133,7 +133,11 @@ int main(int argc, char** argv) {
     scenario.getBoundaryType(BoundaryEdge::Right),
     scenario.getBoundaryType(BoundaryEdge::Bottom), 
     numberOfCheckPoints+1,
-    endSimulationTime);
+    endSimulationTime,
+    cellSizeX,
+    cellSizeY,
+        originX,
+        originY);
     double simulationTime = 0.0;
     int sync_counter = 0;
     // Loop over checkpoints

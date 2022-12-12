@@ -132,6 +132,8 @@ namespace Scenarios {
     double simulationEndTime_;
     int nx_;
     int ny_;
+    RealType dx_;
+    RealType dy_;
     int nTime_;
     int totalCheckpoints_;
     double currentTime_;
@@ -140,23 +142,11 @@ namespace Scenarios {
     Tools::Float2D<RealType> hu_;
     Tools::Float2D<RealType> hv_;
     RealType boundaries_[4];
-    RealType dx_;
-    RealType dy_;
     BoundaryType boundaryTypeLeft_;
     BoundaryType boundaryTypeTop_;
     BoundaryType boundaryTypeRight_;
     BoundaryType boundaryTypeBottom_;
 
-    /**
-     * @brief Gets the lower bound of an attribute. The first value is not considered to be the lower bound; it is rather assumed
-     * the first value is equal to lower bound - 0.5 delta, since that's how instances of Block classes calculate them.
-     */
-    static RealType getLowerBound(const std::string& filename, const std::string& attribute);
-    /**
-     * @brief Gets the upper bound of an attribute. The last value is not considered to be the upper bound; it is rather assumed
-     * the last value is equal to upper bound - 0.5 delta, since that's how instances of Block classes calculate them.
-     */
-    RealType        getUpperBound(const std::string& filename, const std::string& attribute);
 
     /**
      * @brief Reads the content of the checkpoint file and stores the values in the according places
@@ -180,7 +170,6 @@ namespace Scenarios {
     //int calculateCurrentCheckpoints();
 
 
-    static RealType calculateDelta(std::string filename, std::string attributeName);
   };
 
 } // namespace Scenarios

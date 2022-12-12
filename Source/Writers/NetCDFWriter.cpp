@@ -44,6 +44,7 @@
 #endif
 #endif
 #include <netcdf.h>
+#include <Tools/netCDFIO.hpp>
 #ifdef MPI_INCLUDED_NETCDF
 #undef MPI_INCLUDED
 #undef MPI_INCLUDED_NETCDF
@@ -139,6 +140,9 @@ Writers::NetCDFWriter::NetCDFWriter(
   nc_def_var(dataFile_, "hu", NC_FLOAT, 3, dims, &huVar_);
   nc_def_var(dataFile_, "hv", NC_FLOAT, 3, dims, &hvVar_);
   nc_def_var(dataFile_, "b", NC_FLOAT, 2, &dims[1], &bVar_);
+  nc_def_var(dataFile_, "computation_h", NC_FLOAT, 2, computationDims, &computationHVar_);
+  nc_def_var(dataFile_, "computation_hu", NC_FLOAT, 2, computationDims, &computationHUVar_);
+  nc_def_var(dataFile_, "computation_hv", NC_FLOAT, 2, computationDims, &computationHVVar_);
   nc_def_var(dataFile_, "computation_b", NC_FLOAT, 2, computationDims, &computationBVar_);
 
   // Set attributes to match CF-1.5 convention
@@ -189,7 +193,12 @@ Writers::NetCDFWriter::NetCDFWriter(
   RealType                        originX,
   RealType                        originY,
   unsigned int                    flush
-):Writer(filename, bathymetry, boundarySize, nX, nY),
+):Writer(filename, bathymetry, boundarySize,
+         int(ceil(RealType(nX)/RealType(std::stoi(netCDFIO::getAttribute(filename, "scaler"))))),
+         int(ceil(RealType(nY)/RealType(std::stoi(netCDFIO::getAttribute(filename, "scaler")))))),
+  computationNX_(std::stoi(netCDFIO::getAttribute(filename, "computation-nX"))),
+  computationNY_(std::stoi(netCDFIO::getAttribute(filename, "computation-nY"))),
+  scaler_(std::stoi(netCDFIO::getAttribute(filename, "scaler"))),
   flush_(flush)
 {
   timeStep_ = timestep;
@@ -232,21 +241,10 @@ Writers::NetCDFWriter::NetCDFWriter(
   nc_inq_varid(dataFile_,"hu", &huVar_);
   nc_inq_varid(dataFile_,"hv", &hvVar_);
   nc_inq_varid(dataFile_,"b", &bVar_);
-
-  // Setup grid size
-  /*float gridPosition = originX + (float).5 * dX;
-  for (size_t i = 0; i < nX; i++) {
-    nc_put_var1_float(dataFile_, l_xVar, &i, &gridPosition);
-
-    gridPosition += dX;
-  }
-
-  gridPosition = originY + (float).5 * dY;
-  for (size_t j = 0; j < nY; j++) {
-    nc_put_var1_float(dataFile_, l_yVar, &j, &gridPosition);
-
-    gridPosition += dY;
-  }*/
+  nc_inq_varid(dataFile_, "computation_h",&computationHVar_);
+  nc_inq_varid(dataFile_, "computation_hu",&computationHUVar_);
+  nc_inq_varid(dataFile_, "computation_hv",&computationHVVar_);
+  nc_inq_varid(dataFile_, "computation_b",&computationBVar_);
 }
 
 Writers::NetCDFWriter::~NetCDFWriter() { nc_close(dataFile_); }
@@ -304,7 +302,7 @@ void Writers::NetCDFWriter::downscaleMatrix(const Tools::Float2D<RealType>& inpu
           }
         }
       }
-      averageValue /= numberOfValues;
+      averageValue = numberOfValues > 0 ? averageValue / numberOfValues : 0;
 
       outputMatrix[x+1][y+1] = averageValue;
     }
@@ -329,6 +327,12 @@ void Writers::NetCDFWriter::writeTimeStep(
   // Write time
   std::size_t timeStep = timeStep_;
   nc_put_var1_double(dataFile_, timeVar_, &timeStep, &time);
+
+  // (over)write values for restarting from checkpoint. These values are not downscaled to enable
+  // seamless restart of simulation
+  writeVarTimeIndependent(h, computationHVar_, false);
+  writeVarTimeIndependent(hu, computationHUVar_, false);
+  writeVarTimeIndependent(hv, computationHVVar_, false);
 
   if (scaler_ > 1) {
     // Write water height
@@ -360,7 +364,7 @@ void Writers::NetCDFWriter::writeTimeStep(
     nc_sync(dataFile_);
   }
 }
-void Writers::NetCDFWriter::writeCheckpointVariablesStatic(BoundaryType left, BoundaryType top, BoundaryType right, BoundaryType bottom, int totalCheckpoints, double simulationEndTime){
+void Writers::NetCDFWriter::writeCheckpointVariablesStatic(BoundaryType left, BoundaryType top, BoundaryType right, BoundaryType bottom, int totalCheckpoints, double simulationEndTime, RealType dX, RealType dY, RealType originX, RealType originY){
   ncPutAttText(NC_GLOBAL, "left-boundary", boundaryTypeToString(left).c_str());
   ncPutAttText(NC_GLOBAL, "top-boundary", boundaryTypeToString(top).c_str());
   ncPutAttText(NC_GLOBAL, "right-boundary", boundaryTypeToString(right).c_str());
@@ -369,6 +373,12 @@ void Writers::NetCDFWriter::writeCheckpointVariablesStatic(BoundaryType left, Bo
   std::string simulationEndTimeString = std::to_string(simulationEndTime);
   ncPutAttText(NC_GLOBAL, "total-checkpoints", totalCheckpointsString.c_str());
   ncPutAttText(NC_GLOBAL, "simulation-endtime", simulationEndTimeString.c_str());
+  ncPutAttText(NC_GLOBAL, "computation-nX", std::to_string(computationNX_).c_str());
+  ncPutAttText(NC_GLOBAL, "computation-nY", std::to_string(computationNY_).c_str());
+  ncPutAttText(NC_GLOBAL, "computation-dX", std::to_string(dX).c_str());
+  ncPutAttText(NC_GLOBAL, "computation-dY", std::to_string(dY).c_str());
+  ncPutAttText(NC_GLOBAL, "originX", std::to_string(originX).c_str());
+  ncPutAttText(NC_GLOBAL, "originY", std::to_string(originY).c_str());
   ncPutAttText(NC_GLOBAL, "scaler", std::to_string(scaler_).c_str());
 }
 

@@ -40,7 +40,8 @@ namespace Writers {
   private:
     int dataFile_;
 
-    int timeVar_, hVar_, huVar_, hvVar_, bVar_, computationBVar_, computationNX_, computationNY_;
+    int timeVar_, hVar_, huVar_, hvVar_, bVar_;
+    int computationHVar_, computationHUVar_, computationHVVar_, computationBVar_, computationNX_, computationNY_; //for checkpointing downscaled simulations
     unsigned int scaler_;
 
     /** Flush after every x write operation? */
@@ -163,8 +164,12 @@ namespace Writers {
      * @param bottom bottom boundary type
      * @param totalCheckpoints total number of checkpoints supposed to be written
      * @param simulationEndTime end time for simulation in seconds
+     * @param dX x distance between cells
+     * @param dY y distance between cells
+     * @param originX lower boundary of simulation area in x direction
+     * @param originY lower boundary of simulation area in y direction
      */
-    void writeCheckpointVariablesStatic(BoundaryType left, BoundaryType top, BoundaryType right, BoundaryType bottom, int totalCheckpoints, double simulationEndTime);
+    void writeCheckpointVariablesStatic(BoundaryType left, BoundaryType top, BoundaryType right, BoundaryType bottom, int totalCheckpoints, double simulationEndTime, RealType dX, RealType dY, RealType originX, RealType originY);
 
 
     /**
