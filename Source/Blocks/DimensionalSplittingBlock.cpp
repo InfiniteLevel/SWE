@@ -23,7 +23,8 @@ void Blocks::DimensionalSplitting::computeNumericalFluxesY(){
 #ifndef NDEBUG
   RealType maxWaveSpeedY{0.0};
 #endif
-  //#pragma omp parallel for shared(nx_, ny_, h_, hv_, b_, hNetUpdatesBelow_, hNetUpdatesAbove_, hvNetUpdatesBelow_, hvNetUpdatesAbove_)
+//shared(nx_, ny_, h_, hv_, b_, hNetUpdatesBelow_, hNetUpdatesAbove_, hvNetUpdatesBelow_, hvNetUpdatesAbove_)
+  #pragma omp parallel for 
   for (int i = 1; i < nx_ + 1; i++) {
     for (int j = 1; j < ny_ + 2; j++) {
       RealType maxEdgeSpeed = RealType(0.0);
@@ -61,7 +62,8 @@ void Blocks::DimensionalSplitting::computeNumericalFluxes() {
 #ifndef NDEBUG
   RealType maxWaveSpeedArea = RealType(0.0); // may be used to determine speed of a specific wave for example
 #endif
-  //#pragma omp parallel for shared(nx_, ny_, h_, hu_, b_, hNetUpdatesLeft_, hNetUpdatesRight_, huNetUpdatesLeft_, huNetUpdatesRight_), reduction(max:maxWaveSpeed)
+  //shared(nx_, ny_, h_, hu_, b_, hNetUpdatesLeft_, hNetUpdatesRight_, huNetUpdatesLeft_, huNetUpdatesRight_), 
+  #pragma omp parallel for reduction(max:maxWaveSpeed)
   for (int i = 1; i < nx_ + 2; i++) {
     for (int j = 0; j < ny_ + 2; ++j) {
       RealType maxEdgeSpeed = RealType(0.0);
@@ -104,8 +106,8 @@ void Blocks::DimensionalSplitting::computeNumericalFluxes() {
 
 
 void Blocks::DimensionalSplitting::updateUnknowns(RealType dt) {
-    
-    //#pragma omp parallel for shared(nx_, ny_, dt, dx_, h_, hu_, hNetUpdatesRight_, hNetUpdatesLeft_, huNetUpdatesRight_, huNetUpdatesLeft_)
+    //shared(nx_, ny_, dt, dx_, h_, hu_, hNetUpdatesRight_, hNetUpdatesLeft_, huNetUpdatesRight_, huNetUpdatesLeft_)
+    #pragma omp parallel for 
     for (int i = 1; i < nx_ + 1; i++) {
         for (int j = 0; j < ny_ + 2; j++) {
           if (h_[i][j] != 0) {
@@ -117,8 +119,8 @@ void Blocks::DimensionalSplitting::updateUnknowns(RealType dt) {
     }
         
     computeNumericalFluxesY();
-
-    //#pragma omp parallel for shared(nx_, ny_, dt, dx_, h_, hv_, hNetUpdatesAbove_, hNetUpdatesBelow_, hvNetUpdatesAbove_, hvNetUpdatesBelow_) //maybe private(i,j)
+  //shared(nx_, ny_, dt, dx_, h_, hv_, hNetUpdatesAbove_, hNetUpdatesBelow_, hvNetUpdatesAbove_, hvNetUpdatesBelow_) //maybe private(i,j)
+    #pragma omp parallel for 
     for (int i = 1; i < nx_ + 1; i++) {
         for (int j = 1; j < ny_ + 1; j++) {
           if (h_[i][j] != 0) {
