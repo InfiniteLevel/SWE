@@ -1,6 +1,7 @@
 #include "Blocks/DimensionalSplittingBlock.hpp"
 
 #include <cassert>
+#include <omp.h>
 
 
 Blocks::DimensionalSplitting::DimensionalSplitting(int nx, int ny, RealType dx, RealType dy):
@@ -105,7 +106,7 @@ void Blocks::DimensionalSplitting::computeNumericalFluxes() {
 
 void Blocks::DimensionalSplitting::updateUnknowns(RealType dt) {
     
-
+    #pragma omp parallel for shared(nx_, ny_, dt, dx_, h_, hu_)
     for (int i = 1; i < nx_ + 1; i++) {
         for (int j = 0; j < ny_ + 2; j++) {
           if (h_[i][j] != 0) {
@@ -118,6 +119,7 @@ void Blocks::DimensionalSplitting::updateUnknowns(RealType dt) {
     
     computeNumericalFluxesY();
 
+    #pragma omp parallel for shared(nx_, ny_, dt, dx_, h_, hv_)
     for (int i = 1; i < nx_ + 1; i++) {
         for (int j = 1; j < ny_ + 1; j++) {
           if (h_[i][j] != 0) {
