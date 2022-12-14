@@ -82,6 +82,11 @@ class FWaveSolver1D {
             b_r = b_l;
           }
 
+          //ql == qr
+          if (q_l.first == q_r.first && q_l.second == q_r.second) {
+            return {Vec2<RT>{0, 0}, Vec2<RT>{0, 0}};
+          }
+
 
           RT h_Roe{0.5 * (q_l.first + q_r.first)};
           // auto& [h_l,hu_l] = q_l; //TODO
