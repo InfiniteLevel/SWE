@@ -63,7 +63,7 @@ class FWaveSolver1D {
         VecUpdate fwave_solve(Vec2<RT> q_l, Vec2<RT> q_r, RT& lambda_1, RT& lambda_2, RT b_l, RT b_r) {
 
           // both cells are dry
-          if (q_l.first == 0 && q_r.first == 0) {
+          if ((q_l.first == q_r.first && q_l.second == q_r.second) || (q_l.first == 0 && q_r.first == 0)) {
             lambda_1 = 0;
             lambda_2 = 0;
             return VecUpdate{Vec2<RT>{0, 0}, Vec2<RT>{0, 0}};
