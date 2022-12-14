@@ -92,7 +92,10 @@ if(ENABLE_MPI)
     add_executable(${META_PROJECT_NAME}-MPI-Runner Runners/MPI-Runner.cpp)
     target_link_libraries(${META_PROJECT_NAME}-MPI-Runner PRIVATE ${META_PROJECT_NAME})
 endif()
-if(ENABLE_OPENMP)
+
+
+
+if(ENABLE_OPENMP)  
 add_executable(${META_PROJECT_NAME}-DimensionalSplitting-Runner Runners/DimensionalSplitting-Runner.cpp)
 target_link_libraries(${META_PROJECT_NAME}-DimensionalSplitting-Runner PRIVATE ${META_PROJECT_NAME})
 add_executable(${META_PROJECT_NAME}-Benchmark-DimensionalSplitting-Runner Runners/Benchmark-DimensionalSplitting-Runner.cpp)

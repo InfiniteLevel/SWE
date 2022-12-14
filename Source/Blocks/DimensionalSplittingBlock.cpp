@@ -1,7 +1,6 @@
 #include "Blocks/DimensionalSplittingBlock.hpp"
 
 #include <cassert>
-#include <omp.h>
 
 
 Blocks::DimensionalSplitting::DimensionalSplitting(int nx, int ny, RealType dx, RealType dy):
@@ -63,7 +62,7 @@ void Blocks::DimensionalSplitting::computeNumericalFluxes() {
   RealType maxWaveSpeedArea = RealType(0.0); // may be used to determine speed of a specific wave for example
 #endif
   //shared(nx_, ny_, h_, hu_, b_, hNetUpdatesLeft_, hNetUpdatesRight_, huNetUpdatesLeft_, huNetUpdatesRight_), 
-  #pragma omp parallel for reduction(max:maxWaveSpeed)
+  #pragma omp parallel for default(shared) reduction(max:maxWaveSpeed)
   for (int i = 1; i < nx_ + 2; i++) {
     for (int j = 0; j < ny_ + 2; ++j) {
       RealType maxEdgeSpeed = RealType(0.0);

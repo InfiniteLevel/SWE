@@ -84,6 +84,8 @@ include(ProcessorCount)
 ProcessorCount(AVAILABLE_PROCESSOR_COUNT)
 find_package(Threads REQUIRED)
 
+find_package(OpenMP)
+
 enable_testing()
 add_subdirectory(Source)
 add_subdirectory(Tests)
