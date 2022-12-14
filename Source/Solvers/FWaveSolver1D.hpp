@@ -83,7 +83,7 @@ class FWaveSolver1D {
           }
 
           //ql == qr
-          if (q_l.first == q_r.first && q_l.second == q_r.second) {
+          if (q_l.first == q_r.first && q_l.second == q_r.second && b_l == b_r) {
             lambda_1 = 0;
             lambda_2 = 0;
             return {Vec2<RT>{0, 0}, Vec2<RT>{0, 0}};
