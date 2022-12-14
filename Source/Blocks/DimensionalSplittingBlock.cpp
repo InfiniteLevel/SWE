@@ -1,7 +1,7 @@
 #include "Blocks/DimensionalSplittingBlock.hpp"
 
 #include <cassert>
-#include <omp.h>
+//#include <omp.h>
 
 
 Blocks::DimensionalSplitting::DimensionalSplitting(int nx, int ny, RealType dx, RealType dy):
@@ -28,7 +28,6 @@ void Blocks::DimensionalSplitting::computeNumericalFluxesY(){
   for (int i = 1; i < nx_ + 1; i++) {
     for (int j = 1; j < ny_ + 2; j++) {
       RealType maxEdgeSpeed = RealType(0.0);
-
       // Uses 1D-FWaveSolver to compute column-updates
       solver_.computeNetUpdates(
         h_[i][j - 1],
