@@ -1,7 +1,7 @@
 #include "Blocks/DimensionalSplittingBlock.hpp"
 
 #include <cassert>
-//#include <omp.h>
+#include <omp.h>
 
 
 Blocks::DimensionalSplitting::DimensionalSplitting(int nx, int ny, RealType dx, RealType dy):
@@ -24,7 +24,8 @@ void Blocks::DimensionalSplitting::computeNumericalFluxesY(){
   RealType maxWaveSpeedY{0.0};
 #endif
   #pragma omp parallel shared(nx_, ny_, h_, hv_, b_, hNetUpdatesBelow_, hNetUpdatesAbove_, hvNetUpdatesBelow_, hvNetUpdatesAbove_)
-  #pragma omp for 
+  {
+  #pragma omp for
   for (int i = 1; i < nx_ + 1; i++) {
     for (int j = 1; j < ny_ + 2; j++) {
       RealType maxEdgeSpeed = RealType(0.0);
@@ -49,6 +50,7 @@ void Blocks::DimensionalSplitting::computeNumericalFluxesY(){
 #endif
     }
   }
+  }
   
   #ifndef NDEBUG
   assert(maxWaveSpeedY != 0);
@@ -62,7 +64,9 @@ void Blocks::DimensionalSplitting::computeNumericalFluxes() {
 #ifndef NDEBUG
   RealType maxWaveSpeedArea = RealType(0.0); // may be used to determine speed of a specific wave for example
 #endif
-  #pragma omp parallel for shared(nx_, ny_, h_, hu_, b_, hNetUpdatesLeft_, hNetUpdatesRight_, huNetUpdatesLeft_, huNetUpdatesRight_), reduction(max:maxWaveSpeed)
+  #pragma omp parallel shared(nx_, ny_, h_, hu_, b_, hNetUpdatesLeft_, hNetUpdatesRight_, huNetUpdatesLeft_, huNetUpdatesRight_), reduction(max:maxWaveSpeed)
+  {
+  #pragma omp for
   for (int i = 1; i < nx_ + 2; i++) {
     for (int j = 0; j < ny_ + 2; ++j) {
       RealType maxEdgeSpeed = RealType(0.0);
@@ -95,6 +99,7 @@ void Blocks::DimensionalSplitting::computeNumericalFluxes() {
 #endif
     }
   }
+  }
 
   
   assert(maxWaveSpeed != 0);
@@ -106,7 +111,9 @@ void Blocks::DimensionalSplitting::computeNumericalFluxes() {
 
 void Blocks::DimensionalSplitting::updateUnknowns(RealType dt) {
     
-    #pragma omp parallel for shared(nx_, ny_, dt, dx_, h_, hu_, hNetUpdatesRight_, hNetUpdatesLeft_, huNetUpdatesRight_, huNetUpdatesLeft_)
+    #pragma omp parallel shared(nx_, ny_, dt, dx_, h_, hu_, hNetUpdatesRight_, hNetUpdatesLeft_, huNetUpdatesRight_, huNetUpdatesLeft_)
+    {
+    #pragma omp for
     for (int i = 1; i < nx_ + 1; i++) {
         for (int j = 0; j < ny_ + 2; j++) {
           if (h_[i][j] != 0) {
@@ -116,10 +123,14 @@ void Blocks::DimensionalSplitting::updateUnknowns(RealType dt) {
         }
 
     }
+    }
     
     computeNumericalFluxesY();
 
-    #pragma omp parallel for shared(nx_, ny_, dt, dx_, h_, hv_, hNetUpdatesAbove_, hNetUpdatesBelow_, hvNetUpdatesAbove_, hvNetUpdatesBelow_)
+    #pragma omp parallel shared(nx_, ny_, dt, dx_, h_, hv_, hNetUpdatesAbove_, hNetUpdatesBelow_, hvNetUpdatesAbove_, hvNetUpdatesBelow_) //maybe private(i,j)
+    {
+
+    #pragma omp for
     for (int i = 1; i < nx_ + 1; i++) {
         for (int j = 1; j < ny_ + 1; j++) {
           if (h_[i][j] != 0) {
@@ -127,6 +138,7 @@ void Blocks::DimensionalSplitting::updateUnknowns(RealType dt) {
             hv_[i][j] -= dt / dy_ * (hvNetUpdatesAbove_[i - 1][j - 1] + hvNetUpdatesBelow_[i - 1][j]);
           }
         }
+    }
     }
 }
 void Blocks::DimensionalSplitting::setWaterHeightRow(const RealType* h, int row){
