@@ -23,7 +23,7 @@ void Blocks::DimensionalSplitting::computeNumericalFluxesY(){
 #ifndef NDEBUG
   RealType maxWaveSpeedY{0.0};
 #endif
-  #pragma omp parallel for shared(nx_, ny_, h_, hv_, b_, hNetUpdatesBelow_, hNetUpdatesAbove_, hvNetUpdatesBelow_, hvNetUpdatesAbove_)
+  //#pragma omp parallel for shared(nx_, ny_, h_, hv_, b_, hNetUpdatesBelow_, hNetUpdatesAbove_, hvNetUpdatesBelow_, hvNetUpdatesAbove_)
   for (int i = 1; i < nx_ + 1; i++) {
     for (int j = 1; j < ny_ + 2; j++) {
       RealType maxEdgeSpeed = RealType(0.0);
