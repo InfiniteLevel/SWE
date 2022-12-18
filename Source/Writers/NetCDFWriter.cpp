@@ -330,9 +330,9 @@ void Writers::NetCDFWriter::writeTimeStep(
 
   // (over)write values for restarting from checkpoint. These values are not downscaled to enable
   // seamless restart of simulation
-  //writeVarTimeIndependent(h, computationHVar_, false);
-  //writeVarTimeIndependent(hu, computationHUVar_, false);
-  //writeVarTimeIndependent(hv, computationHVVar_, false);
+  writeVarTimeIndependent(h, computationHVar_, false);
+  writeVarTimeIndependent(hu, computationHUVar_, false);
+  writeVarTimeIndependent(hv, computationHVVar_, false);
 
   if (scaler_ > 1) {
     // Write water height
