@@ -113,6 +113,11 @@ void Blocks::DimensionalSplitting::updateUnknowns(RealType dt) {
             h_[i][j] -= dt / dx_ * (hNetUpdatesRight_[i - 1][j] + hNetUpdatesLeft_[i][j]);
             hu_[i][j] -= dt / dx_ * (huNetUpdatesRight_[i - 1][j] + huNetUpdatesLeft_[i][j]);
           }
+            if (h_[i][j] < 0) {
+              h_[i][j] = hu_[i][j] = hv_[i][j] = RealType(0.0);
+            } else if (h_[i][j] < 0.1) {
+              hu_[i][j] = hv_[i][j] = RealType(0.0);
+            }
         }
 
     }
@@ -126,6 +131,11 @@ void Blocks::DimensionalSplitting::updateUnknowns(RealType dt) {
             h_[i][j] -= dt / dy_ * (hNetUpdatesAbove_[i - 1][j - 1] + hNetUpdatesBelow_[i - 1][j]);
             hv_[i][j] -= dt / dy_ * (hvNetUpdatesAbove_[i - 1][j - 1] + hvNetUpdatesBelow_[i - 1][j]);
           }
+          if (h_[i][j] < 0) {
+              h_[i][j] = hu_[i][j] = hv_[i][j] = RealType(0.0);
+            } else if (h_[i][j] < 0.1) {
+              hu_[i][j] = hv_[i][j] = RealType(0.0);
+            }
         }
     }
 }
