@@ -35,7 +35,6 @@
 
 namespace Writers {
 #ifdef ENABLE_NETCDF
-
   class NetCDFWriter: public Writer {
   private:
     int dataFile_;
@@ -93,6 +92,20 @@ namespace Writers {
 
 
   public:
+    /**
+     * Creates an instance of a NetCDFWriter that creates a new file and writes in it
+     * @param fileName Path to the file that should be created. If it already exists, it will be overridden!
+     * @param bathymetry 2D matrix of bathymetry that will be written into the file.
+     * @param boundarySize
+     * @param nX Number of cells in x-direction in the computational domain
+     * @param nY Number of cells in y-direction in the computational domain
+     * @param dX Size of cells in x-direction in the computational domain
+     * @param dY Size of cells in y-direction in the computational domain
+     * @param originX most left x-coordinate in the computational domain
+     * @param originY most bottom y-coordinate in the computational domain
+     * @param scaler scales down the output. This allows for computations in a higher resolution while keeping the size of output files comparatively small.
+     * @param flush Can be used if changes shall not be written into the output file after every iteration
+     */
     NetCDFWriter(
       const std::string&              fileName,
       const Tools::Float2D<RealType>& bathymetry,
@@ -109,7 +122,7 @@ namespace Writers {
     /**
      * Constructor for creating a writer that appends to an existing NetCDF file, so for use in checkpointing
      * @param filename The filename that should be opened, so the checkpoint filename
-     * @param boundarySize Tame as regular constructor, size of the boundaries as BoundarySize data type
+     * @param boundarySize Same as regular constructor, size of the boundaries as BoundarySize data type
      * @param nX Number of cells in x direction
      * @param nY Number of cells in y direction
      * @param dX Size of cells in x direction
@@ -172,12 +185,6 @@ namespace Writers {
     void writeCheckpointVariablesStatic(BoundaryType left, BoundaryType top, BoundaryType right, BoundaryType bottom, int totalCheckpoints, double simulationEndTime, RealType dX, RealType dY, RealType originX, RealType originY);
 
 
-    /**
-     * @brief Write the number of current checkpoints contained in checkpoint file into global attributes in the header
-     * 
-     * @param currentCheckpoints number of current checkpoints
-     */
-    //void writeCurrentCheckpoints(int currentCheckpoints);
 
     /**
      * @brief Force the writer to sync the file with the disk to prevent files being in temporal memory cache when a crash occurs, maybe call every few iterations
