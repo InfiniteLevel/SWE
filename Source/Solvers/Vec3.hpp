@@ -2,12 +2,32 @@
 #include <vector>
 
 /**
- * Vec2 stores two elements of the same type. In essence, a pair where both elements have to be of the same type.
+ * Vec3 stores three elements of the same type. In essence, similar to a pair where both elements have to be of the same type.
  */
 template <class RT>
-using Vec2 = std::pair<RT, RT>;
+class Vec3 {
+  public:
+    Vec3<RT> (RT first, RT second, RT third):
+      first_(first),
+      second_(second),
+      third_(third) {}
+
+    RT first() {
+      return first_;
+    }
+
+    RT second() {
+      return second_;
+    }
+
+    RT third() {
+      return third_;
+    }
+  private:
+    RT first_, second_, third_;
+};
 
 template <class RT>
-Vec2<RT> operator-(const Vec2<RT> l, const Vec2<RT> r) {
-  return Vec2<RT>{l.first - r.first, l.second - r.second};
+Vec3<RT> operator*(const RT scalar) {
+  return Vec3<RT>{first_ * scalar, second_ * scalar, third_ * scalar};
 }
