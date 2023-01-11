@@ -42,11 +42,19 @@ namespace Blocks {
     Tools::Float2D<RealType> ghv_;
 
     /**
-    * @brief Computes gradient between two values.
-    */
-    RealType computeGradient(RealType a, RealType b);
+     * @brief Computes gradient of a cell.
+     * 
+     * @param v_i The value of the cell with index i
+     * @param v_ip1 The value of the cell with index i+1 (right/above neighbor)
+     * @param v_im1 The value of the cell with index i-1 (left/below neighbor)
+     * @param distance The distance between two cell centers (dx_ or dy_)
+     * @return RealType 
+     */
+    RealType computeGradient(RealType v_i, RealType v_ip1, RealType v_im1, RealType distance);
 
     void computePredictorStep(RealType dt);
+
+    RealType minmodLimiter(RealType a, RealType b);
     
 
 
@@ -78,6 +86,12 @@ namespace Blocks {
      *
      */
     void computeNumericalFluxes();
+
+    /**
+     * @brief Computes new numerical fluxes in y-direction
+     *
+     */
+    void computeNumericalFluxesY();
 
     /**
      * @brief Updates all Cells: first x-Fluxes are applied, afterwards y-Fluxes are computed by 

@@ -4,6 +4,8 @@
 /**
  * Vec3 stores three elements of the same type. In essence, similar to a pair where both elements have to be of the same type.
  */
+
+/*
 template <class RT>
 class Vec3 {
   public:
@@ -30,4 +32,4 @@ class Vec3 {
 template <class RT>
 Vec3<RT> operator*(const RT scalar) {
   return Vec3<RT>{first_ * scalar, second_ * scalar, third_ * scalar};
-}
+} */

@@ -1,7 +1,7 @@
 #include <cstring>
 #include <fenv.h>
 
-#include "Blocks/DimensionalSplittingBlock.hpp"
+#include "Blocks/SurfaceGradientBlock.hpp"
 #include "Scenarios/BathymetryDamBreakScenario.hpp"
 #include "Scenarios/RadialDamBreakScenario.hpp"
 #include "Scenarios/ArtificialTsunamiScenario.hpp"
@@ -95,7 +95,7 @@ int main(int argc, char** argv) {
     RealType cellSizeY = (scenario.getBoundaryPos(BoundaryEdge::Top) - scenario.getBoundaryPos(BoundaryEdge::Bottom))
                         / numberOfGridCellsY;
 
-    auto splitBlock = Blocks::DimensionalSplitting(numberOfGridCellsX, numberOfGridCellsY, cellSizeX, cellSizeY);
+    auto splitBlock = Blocks::SurfaceGradientBlock(numberOfGridCellsX, numberOfGridCellsY, cellSizeX, cellSizeY);
 
     RealType originX = scenario.getBoundaryPos(BoundaryEdge::Left);
     RealType originY = scenario.getBoundaryPos(BoundaryEdge::Bottom);
@@ -184,7 +184,7 @@ int main(int argc, char** argv) {
     numberOfGridCellsX = scenario.getNumberOfCellsX();
     numberOfGridCellsY = scenario.getNumberOfCellsY();
 
-    auto splitBlock = Blocks::DimensionalSplitting(numberOfGridCellsX, numberOfGridCellsY, cellSizeX, cellSizeY);
+    auto splitBlock = Blocks::SurfaceGradientBlock(numberOfGridCellsX, numberOfGridCellsY, cellSizeX, cellSizeY);
     RealType originX = scenario.getBoundaryPos(BoundaryEdge::Left);
     RealType originY = scenario.getBoundaryPos(BoundaryEdge::Bottom);
     splitBlock.initialiseScenarioFromCheckpoint(originX, originY, scenario, false);
