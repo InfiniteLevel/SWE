@@ -37,7 +37,7 @@ RealType superbeeLimiter(RealType a, RealType b) {
 
 
 RealType Blocks::SurfaceGradientBlock::computeGradient(RealType v_i, RealType v_ip1, RealType v_im1, RealType distance){
-  return (((v_ip1 - v_i) / distance) + ((v_i - v_im1) / distance))/2; 
+  return superbeeLimiter(((v_ip1 - v_i) / distance), ((v_i - v_im1) / distance)); 
 }
 
 void Blocks::SurfaceGradientBlock::initialiseScenario(RealType offsetX, RealType offsetY, Scenarios::Scenario& scenario, const bool useMultipleBlocks){
