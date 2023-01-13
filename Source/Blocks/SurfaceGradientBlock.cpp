@@ -24,7 +24,6 @@ RealType Blocks::SurfaceGradientBlock::minmodLimiter(RealType a, RealType b){
 
 RealType vanLeerLimiter(RealType a, RealType b){
   if(a ==0 && b == 0){
-    //std::cout << "both 0\n";
     return 0;
   }
   return (a*fabs(b) + fabs(a)*b)/(fabs(a) + fabs(b));
@@ -35,9 +34,8 @@ RealType superbeeLimiter(RealType a, RealType b) {
   return s * fmax(fmax(0, fmin(2 * fabs(b), s * a)), fmin(fabs(b), 2 * s * a));
 }
 
-
-RealType Blocks::SurfaceGradientBlock::computeGradient(RealType v_i, RealType v_ip1, RealType v_im1, RealType distance){
-  return superbeeLimiter(((v_ip1 - v_i) / distance), ((v_i - v_im1) / distance)); 
+RealType Blocks::SurfaceGradientBlock::computeGradient(RealType left, RealType middle, RealType right, RealType distance, std::function<RealType(RealType, RealType)> limiter = superbeeLimiter){
+  return limiter(((right - middle) / distance), ((middle - left) / distance));
 }
 
 void Blocks::SurfaceGradientBlock::initialiseScenario(RealType offsetX, RealType offsetY, Scenarios::Scenario& scenario, const bool useMultipleBlocks){
@@ -168,8 +166,8 @@ void Blocks::SurfaceGradientBlock::computeNumericalFluxesY(){
         etajp1 = h_[i][j + 1] + zB_[i][j + 1];
       }
       //check indices from hereon
-      RealType etaLowerEdge = etajm1 + RealType(0.5) * dy_ * computeGradient(etajm1, etaj, etajm2, dy_);
-      RealType etaUpperEdge = etaj - RealType(0.5) * dy_ * computeGradient(etaj, etajp1, etajm1, dy_);
+      RealType etaLowerEdge = etajm1 + RealType(0.5) * dy_ * computeGradient(etajm2, etajm1, etaj, dy_);
+      RealType etaUpperEdge = etaj - RealType(0.5) * dy_ * computeGradient(etajm1, etaj, etajp1, dy_);
       //DONE?: need to define the height and bathymetry next to the ghost cells, so that the gradient of eta can be calculated within the ghost layers, it might be possible to define the gradient there as constant, such that there is no slope in the ghost cells, since outward from there, no cells exist
       RealType zBjmonehalf = RealType(0.5) * (zB_[i][j - 1] + zB_[i][j]);
       RealType hlower = etaLowerEdge - zBjmonehalf;
@@ -192,8 +190,8 @@ void Blocks::SurfaceGradientBlock::computeNumericalFluxesY(){
       }
 
 
-      RealType ghvlower = ghvjm1 + RealType(0.5) * dy_ * computeGradient(ghvjm1, ghvj, ghvjm2, dy_);
-      RealType ghvupper = ghvj - RealType(0.5) * dy_ * computeGradient(ghvj, ghvjp1, ghvjm1, dy_);
+      RealType ghvlower = ghvjm1 + RealType(0.5) * dy_ * computeGradient(ghvjm2,ghvjm1, ghvj,  dy_);
+      RealType ghvupper = ghvj - RealType(0.5) * dy_ * computeGradient(ghvjm1,ghvj, ghvjp1, dy_);
 
       RealType hvlower = ghvlower / g;
       RealType hvupper = ghvupper / g;
@@ -257,8 +255,8 @@ void Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
         etaip1 = h_[i + 1][j] + zB_[i + 1][j];
       }
       //check indices from hereon
-      RealType etaLeftEdge = etaim1 + RealType(0.5) * dx_ * computeGradient(etaim1, etai, etaim2, dx_);
-      RealType etaRightEdge = etai - RealType(0.5) * dx_ * computeGradient(etai, etaip1, etaim1, dx_);
+      RealType etaLeftEdge = etaim1 + RealType(0.5) * dx_ * computeGradient(etaim2,etaim1, etai, dx_);
+      RealType etaRightEdge = etai - RealType(0.5) * dx_ * computeGradient(etaim1, etai, etaip1, dx_);
       //DONE?: need to define the height and bathymetry next to the ghost cells, so that the gradient of eta can be calculated within the ghost layers, it might be possible to define the gradient there as constant, such that there is no slope in the ghost cells, since outward from there, no cells exist
       RealType zBimonehalf = RealType(0.5) * (zB_[i - 1][j] + zB_[i][j]);
       RealType hl = etaLeftEdge - zBimonehalf;
@@ -281,8 +279,8 @@ void Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
       }
 
 
-      RealType ghul = ghuim1 + RealType(0.5) * dx_ * computeGradient(ghuim1, ghui, ghuim2, dx_);
-      RealType ghur = ghui - RealType(0.5) * dx_ * computeGradient(ghui, ghuip1, ghuim1, dx_);
+      RealType ghul = ghuim1 + RealType(0.5) * dx_ * computeGradient(ghuim2,ghuim1, ghui, dx_);
+      RealType ghur = ghui - RealType(0.5) * dx_ * computeGradient(ghuim1,ghui, ghuip1, dx_);
 
       RealType hul = ghul / g;
       RealType hur = ghur / g;
@@ -360,3 +358,4 @@ void Blocks::SurfaceGradientBlock::updateUnknowns(RealType dt) {
         }
     }
 }
+#pragma clang diagnostic pop

@@ -7,6 +7,7 @@
 #include "Scenarios/CheckpointScenario.hpp"
 #include "Scenarios/Scenario.hpp"
 #include "Solvers/Vec3.hpp"
+#include <functional>
 
 namespace Blocks {
     class SurfaceGradientBlock: public Block{
@@ -42,15 +43,16 @@ namespace Blocks {
     Tools::Float2D<RealType> ghv_;
 
     /**
-     * @brief Computes gradient of a cell.
-     * 
-     * @param v_i The value of the cell with index i
-     * @param v_ip1 The value of the cell with index i+1 (right/above neighbor)
-     * @param v_im1 The value of the cell with index i-1 (left/below neighbor)
-     * @param distance The distance between two cell centers (dx_ or dy_)
-     * @return RealType 
+     * @brief Computes gradient between three equidistant values. Used to compute gradient of one cell by comparing its
+     * value with the two neighboring cells.
+     * @param left Value of the cell left to our main cell
+     * @param middle Value of the main cell
+     * @param right Value of the cell right to our main cell
+     * @param distance Distance between cell centers
+     * @param limiter Function that is applied to the gradient of left cell to main cell and main cell to right cell
+     * @return Gradient
      */
-    RealType computeGradient(RealType v_i, RealType v_ip1, RealType v_im1, RealType distance);
+    RealType computeGradient(RealType left, RealType middle, RealType right, RealType distance, std::function<RealType(RealType, RealType)> limiter);
 
     void computePredictorStep(RealType dt);
 
