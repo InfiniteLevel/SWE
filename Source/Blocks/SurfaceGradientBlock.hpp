@@ -56,7 +56,7 @@ namespace Blocks {
 
     void computePredictorStep(RealType dt);
 
-    RealType minmodLimiter(RealType a, RealType b);
+    static RealType minmodLimiter(RealType a, RealType b);
     
 
 

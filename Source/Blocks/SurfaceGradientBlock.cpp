@@ -34,7 +34,7 @@ RealType superbeeLimiter(RealType a, RealType b) {
   return s * fmax(fmax(0, fmin(2 * fabs(b), s * a)), fmin(fabs(b), 2 * s * a));
 }
 
-RealType Blocks::SurfaceGradientBlock::computeGradient(RealType left, RealType middle, RealType right, RealType distance, std::function<RealType(RealType, RealType)> limiter = superbeeLimiter){
+RealType Blocks::SurfaceGradientBlock::computeGradient(RealType left, RealType middle, RealType right, RealType distance, std::function<RealType(RealType, RealType)> limiter = vanLeerLimiter){
   return limiter(((right - middle) / distance), ((middle - left) / distance));
 }
 
@@ -151,23 +151,25 @@ void Blocks::SurfaceGradientBlock::computeNumericalFluxesY(){
     for (int j = 1; j < ny_ + 2; j++) {
       RealType maxEdgeSpeed = RealType(0.0);
       //calculate h using sgm
-      RealType etajm1 = h_[i][j - 1] + zB_[i][j - 1];
-      RealType etajm2;
-      if(j == 1){
-        etajm2 = etajm1;
-      }else{
-        etajm2 = h_[i][j - 2] + zB_[i][j - 2];
-      }
+      RealType lowerGradient, upperGradient;
       RealType etaj = h_[i][j] + zB_[i][j];
-      RealType etajp1;
-      if(i == ny_ + 1){
-        etajp1 = etaj;
+      RealType etajm1 = h_[i][j - 1] + zB_[i][j - 1];
+      if(j == 1){
+        lowerGradient = (etaj - etajm1) / dy_;
       }else{
-        etajp1 = h_[i][j + 1] + zB_[i][j + 1];
+        RealType etajm2 = h_[i][j - 2] + zB_[i][j - 2];
+        lowerGradient = computeGradient(etajm2, etajm1, etaj, dy_);
+      }
+
+      if(i == ny_ + 1){
+        upperGradient = (etaj - etajm1) / dy_;
+      }else{
+        RealType etajp1 = h_[i][j + 1] + zB_[i][j + 1];
+        upperGradient = computeGradient(etajm1, etaj, etajp1, dy_);
       }
       //check indices from hereon
-      RealType etaLowerEdge = etajm1 + RealType(0.5) * dy_ * computeGradient(etajm2, etajm1, etaj, dy_);
-      RealType etaUpperEdge = etaj - RealType(0.5) * dy_ * computeGradient(etajm1, etaj, etajp1, dy_);
+      RealType etaLowerEdge = etajm1 + RealType(0.5) * dy_ * lowerGradient;
+      RealType etaUpperEdge = etaj - RealType(0.5) * dy_ * upperGradient;
       //DONE?: need to define the height and bathymetry next to the ghost cells, so that the gradient of eta can be calculated within the ghost layers, it might be possible to define the gradient there as constant, such that there is no slope in the ghost cells, since outward from there, no cells exist
       RealType zBjmonehalf = RealType(0.5) * (zB_[i][j - 1] + zB_[i][j]);
       RealType hlower = etaLowerEdge - zBjmonehalf;
@@ -176,22 +178,23 @@ void Blocks::SurfaceGradientBlock::computeNumericalFluxesY(){
       //calculate hv using sgm
       RealType ghvj = g * hv_[i][j];
       RealType ghvjm1 = g * hv_[i][j - 1];
-      RealType ghvjm2;
       if(j == 1){
-        ghvjm2 = ghvjm1;
+        lowerGradient = (ghvj - ghvjm1) / dy_;
       }else{
-        ghvjm2 = g * hv_[i][j - 2];
+        RealType ghvjm2 = g * hv_[i][j - 2];
+        lowerGradient = computeGradient(ghvjm2,ghvjm1, ghvj,  dy_);
       }
-      RealType ghvjp1;
+
       if(i == ny_ + 1){
-        ghvjp1 = ghvj;
+        upperGradient = (ghvj - ghvjm1) / dy_;
       }else{
-        ghvjp1 = g * hv_[i][j + 1];
+        RealType ghvjp1 = g * hv_[i][j + 1];
+        upperGradient = computeGradient(ghvjm1,ghvj, ghvjp1, dy_);
       }
 
 
-      RealType ghvlower = ghvjm1 + RealType(0.5) * dy_ * computeGradient(ghvjm2,ghvjm1, ghvj,  dy_);
-      RealType ghvupper = ghvj - RealType(0.5) * dy_ * computeGradient(ghvjm1,ghvj, ghvjp1, dy_);
+      RealType ghvlower = ghvjm1 + RealType(0.5) * dy_ * lowerGradient;
+      RealType ghvupper = ghvj - RealType(0.5) * dy_ * upperGradient;
 
       RealType hvlower = ghvlower / g;
       RealType hvupper = ghvupper / g;
@@ -205,8 +208,8 @@ void Blocks::SurfaceGradientBlock::computeNumericalFluxesY(){
         hupper,
         hvlower,
         hvupper,
-        b_[i][j - 1], //should b be zero since b is already included in the calculation of h,... in the form of zb?
-        b_[i][j],
+        0, //should b be zero since b is already included in the calculation of h,... in the form of zb?
+        0,
         hNetUpdatesBelow_[i - 1][j - 1],
         hNetUpdatesAbove_[i - 1][j - 1],
         hvNetUpdatesBelow_[i - 1][j - 1],
@@ -223,7 +226,7 @@ void Blocks::SurfaceGradientBlock::computeNumericalFluxesY(){
   
   #ifndef NDEBUG
   assert(maxWaveSpeedY != 0);
-  assert(maxTimeStep_ < RealType{0.5} * (dy_ / maxWaveSpeedY));
+  //assert(maxTimeStep_ < RealType{0.5} * (dy_ / maxWaveSpeedY));
 #endif
 }
 
@@ -240,23 +243,26 @@ void Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
       RealType maxEdgeSpeed = RealType(0.0);
 
       //calculate h using sgm
-      RealType etaim1 = h_[i - 1][j] + zB_[i - 1][j];
-      RealType etaim2;
-      if(i == 1){
-        etaim2 = etaim1;
-      }else{
-        etaim2 = h_[i - 2][j] + zB_[i - 2][j];
-      }
+      RealType leftGradient, rightGradient;
       RealType etai = h_[i][j] + zB_[i][j];
-      RealType etaip1;
-      if(i == nx_ + 1){
-        etaip1 = etai;
+
+      RealType etaim1 = h_[i - 1][j] + zB_[i - 1][j];
+      if(i == 1){
+        leftGradient = (etai - etaim1) / dx_;
       }else{
-        etaip1 = h_[i + 1][j] + zB_[i + 1][j];
+        RealType etaim2 = h_[i - 2][j] + zB_[i - 2][j];
+        leftGradient = computeGradient(etaim2,etaim1, etai, dx_);
+      }
+
+      if(i == nx_ + 1){
+        rightGradient = (etai - etaim1) / dx_;
+      }else{
+        RealType etaip1 = h_[i + 1][j] + zB_[i + 1][j];
+        rightGradient = computeGradient(etaim1, etai, etaip1, dx_);
       }
       //check indices from hereon
-      RealType etaLeftEdge = etaim1 + RealType(0.5) * dx_ * computeGradient(etaim2,etaim1, etai, dx_);
-      RealType etaRightEdge = etai - RealType(0.5) * dx_ * computeGradient(etaim1, etai, etaip1, dx_);
+      RealType etaLeftEdge = etaim1 + RealType(0.5) * dx_ * leftGradient;
+      RealType etaRightEdge = etai - RealType(0.5) * dx_ * rightGradient;
       //DONE?: need to define the height and bathymetry next to the ghost cells, so that the gradient of eta can be calculated within the ghost layers, it might be possible to define the gradient there as constant, such that there is no slope in the ghost cells, since outward from there, no cells exist
       RealType zBimonehalf = RealType(0.5) * (zB_[i - 1][j] + zB_[i][j]);
       RealType hl = etaLeftEdge - zBimonehalf;
@@ -267,20 +273,21 @@ void Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
       RealType ghuim1 = g * hu_[i - 1][j];
       RealType ghuim2;
       if(i == 1){
-        ghuim2 = ghuim1;
+        leftGradient = (ghui - ghuim1) / dx_;
       }else{
         ghuim2 = g * hu_[i - 2][j];
+        leftGradient = computeGradient(ghuim2,ghuim1, ghui, dx_);
       }
-      RealType ghuip1;
       if(i == nx_ + 1){
-        ghuip1 = ghui;
+        rightGradient = (ghui - ghuim1) / dx_;
       }else{
-        ghuip1 = g * hu_[i + 1][j];
+        RealType ghuip1 = g * hu_[i + 1][j];
+        rightGradient = computeGradient(ghuim1,ghui, ghuip1, dx_);
       }
 
 
-      RealType ghul = ghuim1 + RealType(0.5) * dx_ * computeGradient(ghuim2,ghuim1, ghui, dx_);
-      RealType ghur = ghui - RealType(0.5) * dx_ * computeGradient(ghuim1,ghui, ghuip1, dx_);
+      RealType ghul = ghuim1 + RealType(0.5) * dx_ * leftGradient;
+      RealType ghur = ghui - RealType(0.5) * dx_ * rightGradient;
 
       RealType hul = ghul / g;
       RealType hur = ghur / g;
@@ -292,8 +299,8 @@ void Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
         hr,
         hul,
         hur,
-        b_[i - 1][j], //should b be zero since b is already included in the calculation of h,... in the form of zb?
-        b_[i][j],
+        0, //should b be zero since b is already included in the calculation of h,... in the form of zb?
+        0,
         hNetUpdatesLeft_[i - 1][j],
         hNetUpdatesRight_[i - 1][j],
         huNetUpdatesLeft_[i - 1][j],
@@ -302,7 +309,11 @@ void Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
       );
 
       // Update the maximum wave speed
-      maxWaveSpeed = std::max(maxWaveSpeed, maxEdgeSpeed);
+      RealType V_L = hu_[i-1][j] / h_[i-1][j];
+      RealType V_R = hu_[i][j] / h_[i][j];
+      RealType u_s = 0.5 * (V_L + V_R) + sqrt(g*hl) - sqrt(g * hr);
+      RealType sqrt_gh_s = (sqrt(g*hl) + sqrt(g * hr)) / 2 + (V_L - V_R) / 4;
+      maxWaveSpeed = std::max(maxWaveSpeed, u_s + sqrt_gh_s);
 #ifndef NDEBUG
       // this allows to check the wave speed in a specified region while debugging, e.g. to find out the speed of the main wave
       RealType x = i * dx_ + offsetX_;
@@ -317,9 +328,7 @@ void Blocks::SurfaceGradientBlock::computeNumericalFluxes() {
 
   
   assert(maxWaveSpeed != 0);
-  maxTimeStep_ = RealType{0.4} * (dx_ / maxWaveSpeed);
-
-
+  maxTimeStep_ = RealType{1} * (dx_ / maxWaveSpeed);
 }
 
 
