@@ -152,12 +152,6 @@ int main(int argc, char** argv) {
         Tools::Logger::logger.printSimulationTime(
           simulationTime, "Simulation with dt " + std::to_string(maxTimeStep) + " at time"
         );
-
-#ifndef NDEBUG
-        if (checkForSomaWaveHit && splitBlock.checkForWave(somaXCoordinate, somaYCoordinate, somaMinWave)) {
-          std::cout << "Wave with size of at least " << somaMinWave << "m has hit Soma after " << simulationTime <<" seconds." << std::endl;
-        }
-#endif
       }
 
       Tools::Logger::logger.printOutputTime(simulationTime);
@@ -233,11 +227,6 @@ int main(int argc, char** argv) {
         Tools::Logger::logger.printSimulationTime(
           simulationTime, "Simulation with dt " + std::to_string(maxTimeStep) + " at time"
         );
-#ifndef NDEBUG
-        if (checkForSomaWaveHit && splitBlock.checkForWave(somaXCoordinate, somaYCoordinate, somaMinWave)) {
-          std::cout << "Wave with size of at least " << somaMinWave << "m has hit Soma after " << simulationTime <<" seconds." << std::endl;
-        }
-#endif
       }
 
       Tools::Logger::logger.printOutputTime(simulationTime);

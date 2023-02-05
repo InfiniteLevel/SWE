@@ -1,3 +1,9 @@
+/**
+ * @section DESCRIPTION
+* This Block is based on the surface gradient method described in "The Surface Gradient Method for the Treatment
+of Source Terms in the Shallow-Water Equations" (2001) by Zhou et al. For variable definitions see figure 1. Not working properly yet.
+*/
+
 #pragma once
 
 #include "Block.hpp"
@@ -35,12 +41,31 @@ namespace Blocks {
     Tools::Float2D<RealType> hvNetUpdatesAbove_;
     //! bathymetry of the cell, measured from below
     Tools::Float2D<RealType> zB_;
-    //! predictor step geopotential
-    Tools::Float2D<RealType> gh_;
-    //! predictor step x-velocity*geopotential
-    Tools::Float2D<RealType> ghu_;
-    //! predictor step y-velocity*geopotential
-    Tools::Float2D<RealType> ghv_;
+
+
+    /**
+     * Limiter for gradients, used to eliminate oscillations. Variant: minmod
+     * @param a left gradient
+     * @param b right gradient
+     * @return The limited surface gradient
+     */
+    static RealType minmodLimiter(RealType a, RealType b);
+
+    /**
+     * Limiter for gradients, used to eliminate oscillations. Variant: vanLeer
+     * @param a left gradient
+     * @param b right gradient
+     * @return The limited surface gradient
+     */
+    static RealType vanLeerLimiter(RealType a, RealType b);
+
+    /**
+     * Limiter for gradients, used to eliminate oscillations. Variant: superbee
+     * @param a left gradient
+     * @param b right gradient
+     * @return The limited surface gradient
+     */
+    static RealType superbeeLimiter(RealType a, RealType b);
 
     /**
      * @brief Computes gradient between three equidistant values. Used to compute gradient of one cell by comparing its
@@ -52,11 +77,13 @@ namespace Blocks {
      * @param limiter Function that is applied to the gradient of left cell to main cell and main cell to right cell
      * @return Gradient
      */
-    RealType computeGradient(RealType left, RealType middle, RealType right, RealType distance, std::function<RealType(RealType, RealType)> limiter);
-
-    void computePredictorStep(RealType dt);
-
-    static RealType minmodLimiter(RealType a, RealType b);
+    RealType computeGradient(
+      RealType                                    left,
+      RealType                                    middle,
+      RealType                                    right,
+      RealType                                    distance,
+      std::function<RealType(RealType, RealType)> limiter
+    );
     
 
 
