@@ -63,12 +63,12 @@ TEST_CASE("2D Solver with 1 column acts like 1D solver") {
     dimSplit.setBathymetryColumn(bath, col);
   }
   dimSplit.computeNumericalFluxes();
-  dimSplit.updateUnknowns(dimSplit.getMaxTimeStep());
+  dimSplit.updateUnknowns(0.1);
 
 
   Blocks::WavePropagationBlock1D block1D{h, hu, bath,4, 1};
   block1D.computeNumericalFluxes();
-  block1D.updateUnknowns(dimSplit.getMaxTimeStep());
+  block1D.updateUnknowns(0.1);
 
   for (int i=1;i<5;i++) {
     RealType h_1D = h[i];
